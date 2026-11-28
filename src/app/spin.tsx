@@ -1,0 +1,121 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ResultOverlay } from '@/components/ResultOverlay';
+import { Wheel } from '@/components/Wheel';
+import { MIN_OPTIONS } from '@/lib/constants';
+import { useFeedback } from '@/lib/feedback';
+import { indexAtPointer, pickIndex, targetRotation } from '@/lib/spin';
+import { useStore } from '@/lib/store';
+import { theme } from '@/lib/theme';
+
+/** 回転時間（仕様書 7章：3〜4秒） */
+const SPIN_MS = 3800;
+
+/** ルーレット：円盤＋「回す」→ 止まったら決定演出 */
+export default function Spin() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { sets, draft, touchSet } = useStore();
+  const set = id ? sets.find((s) => s.id === id) : undefined;
+  // 回している間に並び順が変わっても候補が変わらないよう、開いたときの候補で固定する
+  const [options] = useState(() => (set ? set.options : draft));
+  const title = set?.name ?? 'ルーレット';
+
+  const { width } = useWindowDimensions();
+  const size = Math.min(width - 40, 380);
+
+  const [rotation] = useState(() => new Animated.Value(0));
+  const current = useRef(0);
+  const [spinning, setSpinning] = useState(false);
+  const [result, setResult] = useState<string | null>(null);
+  const [burstKey, setBurstKey] = useState(0);
+  const { tick, win } = useFeedback();
+
+  // 針が候補の境目を越えるたびに「カチッ」
+  const lastIndex = useRef(-1);
+  const tickRef = useRef(tick);
+  useEffect(() => {
+    tickRef.current = tick;
+  }, [tick]);
+  useEffect(() => {
+    const listener = rotation.addListener(({ value }) => {
+      const idx = indexAtPointer(value, options.length);
+      if (idx !== lastIndex.current) {
+        if (lastIndex.current !== -1) tickRef.current();
+        lastIndex.current = idx;
+      }
+    });
+    return () => rotation.removeListener(listener);
+  }, [rotation, options.length]);
+
+  const start = () => {
+    if (spinning || options.length < MIN_OPTIONS) return;
+    setResult(null);
+    setSpinning(true);
+    if (set) touchSet(set.id);
+    const target = pickIndex(options.length);
+    const to = targetRotation(current.current, target, options.length);
+    Animated.timing(rotation, {
+      toValue: to,
+      duration: SPIN_MS,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start(() => {
+      current.current = to;
+      setSpinning(false);
+      setResult(options[target]);
+      setBurstKey((k) => k + 1);
+      win();
+    });
+  };
+
+  if (options.length < MIN_OPTIONS) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.message}>候補が足りません。もう一度入れてください。</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <Stack.Screen options={{ title, gestureEnabled: !spinning }} />
+      <View style={styles.wheelArea}>
+        <Wheel options={options} rotation={rotation} size={size} />
+      </View>
+      <View style={styles.footer}>
+        <Pressable
+          onPress={start}
+          disabled={spinning}
+          style={({ pressed }) => [styles.spinButton, spinning && styles.disabled, pressed && styles.pressed]}
+          accessibilityLabel="ルーレットを回す"
+        >
+          <Text style={styles.spinText}>{spinning ? '回っています…' : '回す'}</Text>
+        </Pressable>
+      </View>
+      {result !== null && (
+        <ResultOverlay
+          result={result}
+          burstKey={burstKey}
+          onAgain={() => {
+            setResult(null);
+            start();
+          }}
+          onDecide={() => router.dismissTo('/')}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  message: { fontSize: 16, color: theme.subText, textAlign: 'center' },
+  wheelArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  footer: { paddingHorizontal: 16, paddingBottom: 40 },
+  spinButton: { backgroundColor: theme.accent, borderRadius: 20, paddingVertical: 22, alignItems: 'center' },
+  spinText: { color: theme.accentText, fontSize: 22, fontWeight: '900' },
+  disabled: { opacity: 0.5 },
+  pressed: { opacity: 0.7 },
+});

@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "SOKKETU",
+    "slug": "sokketu-voice-roulette",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.ba0798ee.sokketu",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "scheme": "sokketu",
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      ["expo-audio", { "microphonePermission": false }],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF6E5"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
