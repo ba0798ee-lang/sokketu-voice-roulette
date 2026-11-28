@@ -34,3 +34,20 @@ test('10個を超えた分は捨てて数を返す', () => {
 test('20文字を超える候補は切り詰める', () => {
   assert.equal(splitOptions('あ'.repeat(30)).options[0].length, 20);
 });
+
+import { mergeWithPrevious, splitAt } from '../src/lib/split.ts';
+
+test('前とくっつける', () => {
+  assert.deepEqual(mergeWithPrevious(['寿司', '天ぷら', 'そば'], 2), ['寿司', '天ぷらそば']);
+  assert.deepEqual(mergeWithPrevious(['寿司'], 0), ['寿司']);
+});
+
+test('候補の中の「、」でその場で分ける', () => {
+  assert.deepEqual(splitAt(['寿司', 'カレー、うどん', 'そば'], 1), ['寿司', 'カレー', 'うどん', 'そば']);
+  assert.deepEqual(splitAt(['寿司', 'カレー'], 1), ['寿司', 'カレー']);
+});
+
+test('分けても10個を超えない', () => {
+  const nine = ['1', '2', '3', '4', '5', '6', '7', '8', 'a、b、c'];
+  assert.equal(splitAt(nine, 8).length, 10);
+});

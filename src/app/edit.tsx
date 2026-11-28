@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MAX_OPTION_LENGTH, MAX_OPTIONS, MAX_SETS, MIN_OPTIONS } from '@/lib/constants';
-import { cleanOption, splitOptions } from '@/lib/split';
+import { cleanOption, mergeWithPrevious, splitAt, splitOptions } from '@/lib/split';
 import { useStore } from '@/lib/store';
 import { theme } from '@/lib/theme';
 
@@ -30,6 +30,8 @@ export default function Edit() {
 
   const updateOption = (i: number, text: string) => setOptions((prev) => prev.map((o, j) => (j === i ? text : o)));
   const removeOption = (i: number) => setOptions((prev) => prev.filter((_, j) => j !== i));
+  const mergeWithPrev = (i: number) => setOptions((prev) => mergeWithPrevious(prev, i));
+  const splitRow = (i: number) => setOptions((prev) => splitAt(prev, i));
   const addEmpty = () => setOptions((prev) => (prev.length < MAX_OPTIONS ? [...prev, ''] : prev));
 
   /** 空と重複を除いた候補 */
@@ -87,7 +89,9 @@ export default function Edit() {
           placeholderTextColor={theme.subText}
           style={styles.voiceInput}
         />
-        <Text style={styles.note}>候補の間で少し間を空けると「、」が入って分かれます。手で打ってもOKです。</Text>
+        <Text style={styles.note}>
+          候補の間で「てん」と言うと「、」が入って確実に分かれます。手で打ってもOKです。
+        </Text>
         <Pressable
           onPress={addFromVoice}
           disabled={!voice.trim()}
@@ -105,16 +109,25 @@ export default function Edit() {
           ② 候補（{cleaned.length}/{MAX_OPTIONS}）
         </Text>
         {options.length === 0 && <Text style={styles.note}>まだありません。①で話すか、下の「＋」で追加してください。</Text>}
+        {options.length > 1 && (
+          <Text style={styles.note}>分かれすぎたら「↑」で前とくっつけ、くっつきすぎたら「、」を入れると分かれます。</Text>
+        )}
         {options.map((opt, i) => (
           <View key={i} style={styles.optionRow}>
             <TextInput
               value={opt}
               onChangeText={(t) => updateOption(i, t)}
-              maxLength={MAX_OPTION_LENGTH}
+              onEndEditing={() => splitRow(i)}
+              maxLength={MAX_OPTION_LENGTH * 3}
               placeholder="候補"
               placeholderTextColor={theme.subText}
               style={styles.optionInput}
             />
+            {i > 0 && (
+              <Pressable onPress={() => mergeWithPrev(i)} hitSlop={8} accessibilityLabel={`${opt}を前の候補とくっつける`}>
+                <Text style={styles.merge}>↑</Text>
+              </Pressable>
+            )}
             <Pressable onPress={() => removeOption(i)} hitSlop={10} accessibilityLabel={`${opt}を消す`}>
               <Text style={styles.remove}>×</Text>
             </Pressable>
@@ -197,6 +210,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   optionInput: { flex: 1, fontSize: 17, paddingVertical: 12, color: theme.text },
+  merge: { fontSize: 20, color: theme.accent, paddingLeft: 12, fontWeight: '800' },
   remove: { fontSize: 22, color: theme.subText, paddingLeft: 12 },
   addRow: {
     borderRadius: 12,
