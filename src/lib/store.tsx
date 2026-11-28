@@ -1,13 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { MAX_SETS } from './constants.ts';
-import { loadSets, loadSettings, saveSets, saveSettings } from './storage';
-import { DEFAULT_SETTINGS, type RouletteSet, type Settings } from './types';
+import { loadSets, loadSettings, loadStats, saveSets, saveSettings, saveStats } from './storage';
+import { DEFAULT_SETTINGS, DEFAULT_STATS, type RouletteSet, type Settings, type Stats } from './types';
 
 type Store = {
   ready: boolean;
   /** 最近使った順 */
   sets: RouletteSet[];
   settings: Settings;
+  stats: Stats;
+  /** 「これに決定」を押した回数を1つ増やす */
+  countDecision: () => Promise<void>;
   /** 保存しないで回すときの候補（入力画面 → ルーレット画面の受け渡し） */
   draft: string[];
   setDraft: (options: string[]) => void;
@@ -36,12 +39,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [sets, setSets] = useState<RouletteSet[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [draft, setDraft] = useState<string[]>([]);
+  const [stats, setStats] = useState<Stats>(DEFAULT_STATS);
 
   useEffect(() => {
     (async () => {
-      const [s, st] = await Promise.all([loadSets(), loadSettings()]);
+      const [s, st, sts] = await Promise.all([loadSets(), loadSettings(), loadStats()]);
       setSets(sortByRecent(s));
       setSettings(st);
+      setStats(sts);
       setReady(true);
     })();
   }, []);
@@ -89,14 +94,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [sets, commit],
   );
 
+  const countDecision = useCallback(async () => {
+    const next = { decided: stats.decided + 1 };
+    setStats(next);
+    await saveStats(next);
+  }, [stats]);
+
   const updateSettings = useCallback(async (next: Settings) => {
     setSettings(next);
     await saveSettings(next);
   }, []);
 
   const value = useMemo(
-    () => ({ ready, sets, settings, draft, setDraft, saveSet, deleteSet, touchSet, recordResult, updateSettings }),
-    [ready, sets, settings, draft, saveSet, deleteSet, touchSet, recordResult, updateSettings],
+    () => ({ ready, sets, settings, stats, countDecision, draft, setDraft, saveSet, deleteSet, touchSet, recordResult, updateSettings }),
+    [ready, sets, settings, stats, countDecision, draft, saveSet, deleteSet, touchSet, recordResult, updateSettings],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

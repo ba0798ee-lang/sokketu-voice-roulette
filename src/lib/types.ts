@@ -16,4 +16,9 @@ export type Settings = {
   muted: boolean;
 };
 
+/** 続けられる仕組み（共通ガイド12章）：これまでに即決した合計回数。連続記録は持たない（途切れを責めないため） */
+export type Stats = { decided: number };
+
+export const DEFAULT_STATS: Stats = { decided: 0 };
+
 export const DEFAULT_SETTINGS: Settings = { muted: false };

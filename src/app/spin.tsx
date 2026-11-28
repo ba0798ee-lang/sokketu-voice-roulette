@@ -15,7 +15,7 @@ const SPIN_MS = 3800;
 /** ルーレット：円盤＋「回す」→ 止まったら決定演出 */
 export default function Spin() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { sets, draft, touchSet, recordResult } = useStore();
+  const { sets, draft, touchSet, recordResult, countDecision } = useStore();
   const set = id ? sets.find((s) => s.id === id) : undefined;
   // 回している間に並び順が変わっても候補が変わらないよう、開いたときの候補で固定する
   const [options] = useState(() => (set ? set.options : draft));
@@ -108,6 +108,7 @@ export default function Spin() {
           }}
           onDecide={async () => {
             if (set) await recordResult(set.id, result);
+            await countDecision();
             router.dismissTo('/');
           }}
         />

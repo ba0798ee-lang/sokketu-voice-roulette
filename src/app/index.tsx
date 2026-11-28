@@ -6,7 +6,7 @@ import { theme } from '@/lib/theme';
 
 /** ホーム：保存したセットの一覧（最近使った順）＋「新しく作る」 */
 export default function Home() {
-  const { ready, sets } = useStore();
+  const { ready, sets, stats } = useStore();
 
   return (
     <View style={styles.container}>
@@ -25,7 +25,15 @@ export default function Home() {
           keyExtractor={(s) => s.id}
           contentContainerStyle={styles.list}
           ListHeaderComponent={
-            sets.length === 0 ? (
+            <>
+              {stats.decided > 0 && (
+                <View style={styles.stats}>
+                  <Text style={styles.statsText}>
+                    これまでに <Text style={styles.statsNum}>{stats.decided}</Text> 回 即決しました ✨
+                  </Text>
+                </View>
+              )}
+              {sets.length === 0 ? (
               <View style={styles.empty}>
                 <Text style={styles.emptyEmoji}>🎤</Text>
                 <Text style={styles.emptyTitle}>候補を声で言うだけで{'\n'}ルーレットができます</Text>
@@ -35,7 +43,8 @@ export default function Home() {
               <Text style={styles.sectionTitle}>
                 保存したセット（{sets.length}/{MAX_SETS}）
               </Text>
-            )
+              )}
+            </>
           }
           renderItem={({ item }) => (
             <Pressable
@@ -83,6 +92,9 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   headerLink: { color: theme.accent, fontSize: 16, fontWeight: '600' },
   list: { padding: 16, paddingBottom: 120 },
+  stats: { backgroundColor: theme.hintBg, borderRadius: 14, paddingVertical: 12, alignItems: 'center', marginBottom: 16 },
+  statsText: { fontSize: 15, color: theme.hintText, fontWeight: '700' },
+  statsNum: { fontSize: 22, fontWeight: '900', color: theme.accent },
   sectionTitle: { fontSize: 14, color: theme.subText, marginBottom: 8, fontWeight: '600' },
   empty: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 16 },
   emptyEmoji: { fontSize: 56, marginBottom: 12 },

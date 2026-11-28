@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DEFAULT_SETTINGS, type RouletteSet, type Settings } from './types';
+import { DEFAULT_SETTINGS, DEFAULT_STATS, type RouletteSet, type Settings, type Stats } from './types';
 
-const KEYS = { sets: 'sets', settings: 'settings' } as const;
+const KEYS = { sets: 'sets', settings: 'settings', stats: 'stats' } as const;
 
 /** JSON を安全に読む。壊れていたら元データを別キーに退避して初期値で起動する */
 async function readJson<T>(key: string, fallback: T): Promise<T> {
@@ -30,4 +30,12 @@ export async function loadSettings(): Promise<Settings> {
 
 export async function saveSettings(settings: Settings): Promise<void> {
   await AsyncStorage.setItem(KEYS.settings, JSON.stringify(settings));
+}
+
+export async function loadStats(): Promise<Stats> {
+  return { ...DEFAULT_STATS, ...(await readJson<Partial<Stats>>(KEYS.stats, {})) };
+}
+
+export async function saveStats(stats: Stats): Promise<void> {
+  await AsyncStorage.setItem(KEYS.stats, JSON.stringify(stats));
 }
