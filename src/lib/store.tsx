@@ -16,6 +16,8 @@ type Store = {
   deleteSet: (id: string) => Promise<void>;
   /** 回したセットを「最近使った」にする */
   touchSet: (id: string) => Promise<void>;
+  /** 「これに決定」した結果を前回の結果として残す（上書き） */
+  recordResult: (id: string, option: string) => Promise<void>;
   updateSettings: (settings: Settings) => Promise<void>;
 };
 
@@ -54,7 +56,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     async ({ id, name, options }) => {
       const now = new Date().toISOString();
       if (id && sets.some((s) => s.id === id)) {
-        const updated = { id, name, options, updatedAt: now };
+        const prev = sets.find((s) => s.id === id)!;
+        // 前回の結果は、その候補がまだ残っているときだけ引き継ぐ
+        const lastResult = prev.lastResult && options.includes(prev.lastResult.option) ? prev.lastResult : undefined;
+        const updated = { id, name, options, updatedAt: now, lastResult };
         await commit(sets.map((s) => (s.id === id ? updated : s)));
         return updated;
       }
@@ -76,14 +81,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [sets, commit],
   );
 
+  const recordResult = useCallback(
+    async (id: string, option: string) => {
+      const decidedAt = new Date().toISOString();
+      await commit(sets.map((s) => (s.id === id ? { ...s, lastResult: { option, decidedAt } } : s)));
+    },
+    [sets, commit],
+  );
+
   const updateSettings = useCallback(async (next: Settings) => {
     setSettings(next);
     await saveSettings(next);
   }, []);
 
   const value = useMemo(
-    () => ({ ready, sets, settings, draft, setDraft, saveSet, deleteSet, touchSet, updateSettings }),
-    [ready, sets, settings, draft, saveSet, deleteSet, touchSet, updateSettings],
+    () => ({ ready, sets, settings, draft, setDraft, saveSet, deleteSet, touchSet, recordResult, updateSettings }),
+    [ready, sets, settings, draft, saveSet, deleteSet, touchSet, recordResult, updateSettings],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

@@ -15,7 +15,7 @@ const SPIN_MS = 3800;
 /** ルーレット：円盤＋「回す」→ 止まったら決定演出 */
 export default function Spin() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { sets, draft, touchSet } = useStore();
+  const { sets, draft, touchSet, recordResult } = useStore();
   const set = id ? sets.find((s) => s.id === id) : undefined;
   // 回している間に並び順が変わっても候補が変わらないよう、開いたときの候補で固定する
   const [options] = useState(() => (set ? set.options : draft));
@@ -80,6 +80,11 @@ export default function Spin() {
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title, gestureEnabled: !spinning }} />
+      {set?.lastResult && (
+        <Text style={styles.last} numberOfLines={1}>
+          前回は「{set.lastResult.option}」
+        </Text>
+      )}
       <View style={styles.wheelArea}>
         <Wheel options={options} rotation={rotation} size={size} />
       </View>
@@ -101,7 +106,10 @@ export default function Spin() {
             setResult(null);
             start();
           }}
-          onDecide={() => router.dismissTo('/')}
+          onDecide={async () => {
+            if (set) await recordResult(set.id, result);
+            router.dismissTo('/');
+          }}
         />
       )}
     </View>
@@ -112,6 +120,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   message: { fontSize: 16, color: theme.subText, textAlign: 'center' },
+  last: { textAlign: 'center', fontSize: 15, color: theme.subText, marginTop: 12, paddingHorizontal: 16 },
   wheelArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: 16, paddingBottom: 40 },
   spinButton: { backgroundColor: theme.accent, borderRadius: 20, paddingVertical: 22, alignItems: 'center' },

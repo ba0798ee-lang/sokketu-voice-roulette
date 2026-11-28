@@ -7,6 +7,8 @@ export type RouletteSet = {
   options: string[];
   /** 作成・編集・回した日時（ホームの「最近使った順」に使う） */
   updatedAt: string;
+  /** 前回「これに決定」した結果（履歴は1回分だけ残す） */
+  lastResult?: { option: string; decidedAt: string };
 };
 
 export type Settings = {

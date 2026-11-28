@@ -50,6 +50,11 @@ export default function Home() {
                 <Text style={styles.cardOptions} numberOfLines={1}>
                   {item.options.join('・')}
                 </Text>
+                {item.lastResult && (
+                  <Text style={styles.cardLast} numberOfLines={1}>
+                    前回：{item.lastResult.option}
+                  </Text>
+                )}
               </View>
               <Pressable
                 onPress={() => router.push({ pathname: '/edit', params: { id: item.id } })}
@@ -96,6 +101,7 @@ const styles = StyleSheet.create({
   cardBody: { flex: 1 },
   cardName: { fontSize: 18, fontWeight: '800', color: theme.text },
   cardOptions: { fontSize: 14, color: theme.subText, marginTop: 4 },
+  cardLast: { fontSize: 13, color: theme.accent, marginTop: 4, fontWeight: '700' },
   editButton: { paddingHorizontal: 12, paddingVertical: 6 },
   editText: { color: theme.accent, fontWeight: '700', fontSize: 15 },
   footer: { position: 'absolute', left: 16, right: 16, bottom: 36 },
