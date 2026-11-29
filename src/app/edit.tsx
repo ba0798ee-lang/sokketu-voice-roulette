@@ -2,39 +2,38 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MAX_OPTION_LENGTH, MAX_OPTIONS, MAX_SETS, MIN_OPTIONS } from '@/lib/constants';
-import { assignToBoxes, BOX_LETTERS } from '@/lib/assign';
-import { cleanOption } from '@/lib/split';
+import { cleanOption, splitOptions } from '@/lib/split';
 import { useStore } from '@/lib/store';
 import { theme } from '@/lib/theme';
 
-/** 入力・編集：① 候補の数 → ② 「Aは寿司、Bはパスタ」と話して箱に振り分け → 手直し → 名前（任意）→ 回す */
+/** 入力・編集：候補を1つずつ（声でも文字でも）またはまとめて話して入れる → 名前（任意）→ 回す */
 export default function Edit() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { sets, saveSet, deleteSet, setDraft } = useStore();
   const editing = sets.find((s) => s.id === id);
 
   const [voice, setVoice] = useState('');
-  /** 箱 A〜J の中身（空欄は ''）。箱の数＝候補の数 */
-  const [boxes, setBoxes] = useState<string[]>(editing?.options ?? ['', '', '']);
+  /** 候補欄（空欄は ''）。最初は空欄2つ */
+  const [boxes, setBoxes] = useState<string[]>(editing?.options ?? ['', '']);
   const [name, setName] = useState(editing?.name ?? '');
   const [hint, setHint] = useState<string | null>(null);
 
-  /** ① 候補の数を選ぶ（減らすときは後ろの箱を消す） */
-  const setCount = (n: number) =>
-    setBoxes((prev) => (n >= prev.length ? [...prev, ...Array(n - prev.length).fill('')] : prev.slice(0, n)));
-
-  /** ② 話した文を箱に振り分ける（F-01） */
-  const assignFromVoice = () => {
-    const r = assignToBoxes(voice, boxes);
-    setBoxes(r.boxes);
+  /** まとめて話した文を候補に分けて、空欄から順に入れる（F-01） */
+  const addFromVoice = () => {
+    const r = splitOptions(voice, boxes);
+    setBoxes(r.options);
     setVoice('');
-    const filled = r.boxes.filter((b) => b.trim()).length;
-    if (r.byMarker === 0 && filled <= 1)
-      setHint('うまく分けられませんでした。「Aは寿司、Bはパスタ」のように、アルファベットのあとに「は」を付けて話してください。下の箱を直接直すこともできます。');
+    if (r.dropped > 0) setHint(`候補は${MAX_OPTIONS}個までです。${r.dropped}個は入りませんでした。`);
+    else if (r.noSeparator)
+      setHint('1つの候補として入れました。分けたいときは「たこ焼きとから揚げ」のように「と」でつないで話してください。');
     else setHint(null);
   };
 
   const updateBox = (i: number, text: string) => setBoxes((prev) => prev.map((o, j) => (j === i ? text : o)));
+  /** 欄を消す（最低2つは残し、残すときは空にするだけ） */
+  const removeBox = (i: number) =>
+    setBoxes((prev) => (prev.length > MIN_OPTIONS ? prev.filter((_, j) => j !== i) : prev.map((o, j) => (j === i ? '' : o))));
+  const addBox = () => setBoxes((prev) => (prev.length < MAX_OPTIONS ? [...prev, ''] : prev));
 
   /** 空と重複を除いた候補 */
   const cleaned = Array.from(new Set(boxes.map(cleanOption).filter(Boolean)));
@@ -82,39 +81,51 @@ export default function Edit() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        <Text style={styles.step}>① 候補はいくつ？</Text>
-        <View style={styles.counts}>
-          {Array.from({ length: MAX_OPTIONS - MIN_OPTIONS + 1 }, (_, k) => k + MIN_OPTIONS).map((n) => (
-            <Pressable
-              key={n}
-              onPress={() => setCount(n)}
-              style={[styles.count, boxes.length === n && styles.countOn]}
-              accessibilityLabel={`候補${n}個`}
-              accessibilityState={{ selected: boxes.length === n }}
-            >
-              <Text style={[styles.countText, boxes.length === n && styles.countTextOn]}>{n}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <Text style={styles.step}>
+          ① 候補（{cleaned.length}/{MAX_OPTIONS}）
+        </Text>
+        <Text style={styles.note}>欄をタップして、キーボードの🎤で話すか文字で入れてください。</Text>
+        <View style={styles.boxesGap} />
+        {boxes.map((opt, i) => (
+          <View key={i} style={styles.optionRow}>
+            <Text style={styles.letter}>{i + 1}</Text>
+            <TextInput
+              value={opt}
+              onChangeText={(t) => updateBox(i, t)}
+              maxLength={MAX_OPTION_LENGTH}
+              placeholder="タップして入力"
+              placeholderTextColor={theme.subText}
+              style={styles.optionInput}
+              accessibilityLabel={`候補${i + 1}`}
+            />
+            {(opt.length > 0 || boxes.length > MIN_OPTIONS) && (
+              <Pressable onPress={() => removeBox(i)} hitSlop={10} accessibilityLabel={`候補${i + 1}を消す`}>
+                <Text style={styles.remove}>×</Text>
+              </Pressable>
+            )}
+          </View>
+        ))}
+        {boxes.length < MAX_OPTIONS && (
+          <Pressable onPress={addBox} style={styles.addRow}>
+            <Text style={styles.addText}>＋ 候補を追加</Text>
+          </Pressable>
+        )}
 
-        <Text style={styles.step}>② 声でまとめて入れる</Text>
+        <Text style={styles.step}>🎤 まとめて話して入れる（べんり）</Text>
         <TextInput
           value={voice}
           onChangeText={setVoice}
           multiline
-          placeholder={`ここをタップ → キーボードの🎤を押して\n「Aは寿司、Bはパスタ…」のように話す`}
+          placeholder={`ここをタップ → キーボードの🎤を押して\n「たこ焼きとから揚げとトマト」のように話す`}
           placeholderTextColor={theme.subText}
           style={styles.voiceInput}
         />
-        <Text style={styles.note}>
-          アルファベット（A〜{BOX_LETTERS[boxes.length - 1]}）のあとに「は」を付けて話すと、その箱に入ります。下の箱をタップして1つずつ話してもOKです。
-        </Text>
         <Pressable
-          onPress={assignFromVoice}
+          onPress={addFromVoice}
           disabled={!voice.trim()}
           style={({ pressed }) => [styles.secondary, !voice.trim() && styles.disabled, pressed && styles.pressed]}
         >
-          <Text style={styles.secondaryText}>箱に振り分ける</Text>
+          <Text style={styles.secondaryText}>候補に入れる</Text>
         </Pressable>
         {hint && (
           <View style={styles.hint}>
@@ -122,28 +133,7 @@ export default function Edit() {
           </View>
         )}
 
-        <View style={styles.boxesGap} />
-        {boxes.map((opt, i) => (
-          <View key={i} style={styles.optionRow}>
-            <Text style={styles.letter}>{BOX_LETTERS[i]}</Text>
-            <TextInput
-              value={opt}
-              onChangeText={(t) => updateBox(i, t)}
-              maxLength={MAX_OPTION_LENGTH}
-              placeholder="まだ空です"
-              placeholderTextColor={theme.subText}
-              style={styles.optionInput}
-              accessibilityLabel={`候補${BOX_LETTERS[i]}`}
-            />
-            {opt.length > 0 && (
-              <Pressable onPress={() => updateBox(i, '')} hitSlop={10} accessibilityLabel={`${BOX_LETTERS[i]}を空にする`}>
-                <Text style={styles.remove}>×</Text>
-              </Pressable>
-            )}
-          </View>
-        ))}
-
-        <Text style={styles.step}>③ 名前（保存するときだけ）</Text>
+        <Text style={styles.step}>② 名前（保存するときだけ）</Text>
         <TextInput
           value={name}
           onChangeText={setName}
@@ -215,20 +205,15 @@ const styles = StyleSheet.create({
   },
   optionInput: { flex: 1, fontSize: 17, paddingVertical: 12, color: theme.text },
   boxesGap: { height: 16 },
-  counts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  count: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 2,
-    borderColor: theme.border,
-    backgroundColor: theme.card,
+  addRow: {
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: theme.accent,
+    paddingVertical: 12,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  countOn: { borderColor: theme.accent, backgroundColor: theme.accent },
-  countText: { fontSize: 18, fontWeight: '800', color: theme.text },
-  countTextOn: { color: theme.accentText },
+  addText: { color: theme.accent, fontWeight: '700', fontSize: 15 },
   letter: { width: 28, fontSize: 18, fontWeight: '900', color: theme.accent },
   remove: { fontSize: 22, color: theme.subText, paddingLeft: 12 },
   nameInput: {

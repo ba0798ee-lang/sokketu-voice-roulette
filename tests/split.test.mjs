@@ -1,18 +1,27 @@
-// 自動分割のテスト（実行: npm test）
+// 声で入れた文の分け方のテスト（実行: npm test）
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { splitOptions } from '../src/lib/split.ts';
+import { splitOptions, splitText } from '../src/lib/split.ts';
 
-test('読点で分ける', () => {
-  assert.deepEqual(splitOptions('ラーメン、カレー、うどん').options, ['ラーメン', 'カレー', 'うどん']);
+test('「と」で分ける（iPhoneの音声入力そのまま）', () => {
+  assert.deepEqual(splitText('たこ焼きとから揚げとトマト'), ['たこ焼き', 'から揚げ', 'トマト']);
+  assert.deepEqual(splitText('寿司とパスタとカレーとラーメン'), ['寿司', 'パスタ', 'カレー', 'ラーメン']);
 });
 
-test('スペース・句点・改行・中黒でも分ける', () => {
-  assert.deepEqual(splitOptions('寿司 焼肉　パスタ。そば\nピザ・中華').options, ['寿司', '焼肉', 'パスタ', 'そば', 'ピザ', '中華']);
+test('読点・スペース・句点でも分ける。混ざっていてもよい', () => {
+  assert.deepEqual(splitText('ラーメン、カレー うどん。そばとピザ'), ['ラーメン', 'カレー', 'うどん', 'そば', 'ピザ']);
 });
 
-test('「と」「か」では分けない（とんかつ・からあげを壊さない）', () => {
-  assert.deepEqual(splitOptions('とんかつ、からあげ').options, ['とんかつ', 'からあげ']);
+test('「と」で始まる・含む食べ物を壊さない', () => {
+  assert.deepEqual(splitText('カレーととんかつ'), ['カレー', 'とんかつ']);
+  assert.deepEqual(splitText('とんかつととろろ'), ['とんかつ', 'とろろ']);
+  assert.deepEqual(splitText('さといもとおでん'), ['さといも', 'おでん']);
+  assert.deepEqual(splitText('ほっともっととマック'), ['ほっともっと', 'マック']);
+  assert.deepEqual(splitText('とうもろこしとトマト'), ['とうもろこし', 'トマト']);
+});
+
+test('漢字1文字の候補も分ける', () => {
+  assert.deepEqual(splitText('鳥と豚と牛'), ['鳥', '豚', '牛']);
 });
 
 test('区切りがないと noSeparator になる', () => {
@@ -21,8 +30,8 @@ test('区切りがないと noSeparator になる', () => {
   assert.deepEqual(r.options, ['ラーメンカレーうどん']);
 });
 
-test('重複と空は捨て、すでにある候補の後ろに足す', () => {
-  assert.deepEqual(splitOptions('カレー、、そば、カレー', ['カレー']).options, ['カレー', 'そば']);
+test('空欄を先に埋め、重複は入れない', () => {
+  assert.deepEqual(splitOptions('カレーとそば', ['', 'カレー', '']).options, ['そば', 'カレー', '']);
 });
 
 test('10個を超えた分は捨てて数を返す', () => {
@@ -34,4 +43,3 @@ test('10個を超えた分は捨てて数を返す', () => {
 test('20文字を超える候補は切り詰める', () => {
   assert.equal(splitOptions('あ'.repeat(30)).options[0].length, 20);
 });
-
