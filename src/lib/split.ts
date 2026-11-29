@@ -41,20 +41,3 @@ export function splitOptions(text: string, existing: string[] = []): SplitResult
   };
 }
 
-/** 区切りすぎたときの手直し：i 番を前の候補とくっつける（例：「天ぷら」「そば」→「天ぷらそば」） */
-export function mergeWithPrevious(options: string[], i: number): string[] {
-  if (i <= 0 || i >= options.length) return options;
-  return [...options.slice(0, i - 1), cleanOption(options[i - 1] + options[i]), ...options.slice(i + 1)];
-}
-
-/** 区切り足りないときの手直し：i 番の中に「、」やスペースがあれば、その場で複数の候補に分ける */
-export function splitAt(options: string[], i: number): string[] {
-  const pieces = options[i]?.split(SEPARATORS).map(cleanOption).filter((p) => p.length > 0) ?? [];
-  if (pieces.length <= 1) return options;
-  const before = options.slice(0, i);
-  const after = options.slice(i + 1);
-  const seen = new Set([...before, ...after]);
-  const unique = pieces.filter((p) => (seen.has(p) ? false : (seen.add(p), true)));
-  const room = Math.max(1, MAX_OPTIONS - before.length - after.length);
-  return [...before, ...unique.slice(0, room), ...after];
-}
