@@ -27,7 +27,7 @@ export default function Settings() {
       <View style={styles.about}>
         <Text style={styles.appName}>SOKKETU</Text>
         <Text style={styles.version}>バージョン {Constants.expoConfig?.version ?? ''}</Text>
-        <Text style={styles.produced}>Produced by Taskaru</Text>
+        <Text style={styles.produced}>Produced by Nudge Lab.</Text>
       </View>
     </View>
   );

@@ -1,7 +1,7 @@
 # SOKKETU（声で作るルーレット / sokketu-voice-roulette）
 
 ランチや夕飯の「何にする？」を、候補を声で言うだけでルーレットにして、一瞬で決めてくれる iPhone アプリ。
-Produced by Taskaru
+Produced by Nudge Lab.
 
 - 仕様書: [docs/spec.md](docs/spec.md)
 - 技術: Expo（React Native / TypeScript）＋ EAS Build・Submit
@@ -39,4 +39,4 @@ npx expo start
 
 ## 共通部品の候補
 
-`src/components/Confetti.tsx`（紙吹雪）と `src/components/ResultOverlay.tsx`（決定の全画面表示）は、ほかの Taskaru アプリの「できた感」の演出にも使い回せるように作っています。
+`src/components/Confetti.tsx`（紙吹雪）と `src/components/ResultOverlay.tsx`（決定の全画面表示）は、ほかの Nudge Lab. のアプリの「できた感」の演出にも使い回せるように作っています。

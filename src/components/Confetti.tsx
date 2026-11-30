@@ -20,7 +20,7 @@ type Props = {
 };
 
 /**
- * 達成の演出（紙吹雪）。ほかの Taskaru アプリでも使い回せるよう、色以外は props で調整する
+ * 達成の演出（紙吹雪）。ほかの Nudge Lab. のアプリでも使い回せるよう、色以外は props で調整する
  * 元は「こうかん」の Confetti。大きくはじけるよう count / spread / duration を足した
  */
 export function Confetti({ burstKey, count = 60, spread = 320, duration = 1600 }: Props) {
