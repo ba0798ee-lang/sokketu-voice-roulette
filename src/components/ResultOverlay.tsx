@@ -11,6 +11,8 @@ const ASK_DELAY_MS = 1200;
 
 type Props = {
   result: string;
+  /** 「視差効果を減らす」がオン：紙吹雪とはずむ動きを出さない */
+  reduceMotion?: boolean;
   /** 円盤で止まったマスの色（結果の面に敷く） */
   color: string;
   /** 結果以外の候補（本命を選び直すときに出す） */
@@ -28,7 +30,7 @@ type Props = {
  * - 本音センサー（F-10）：少し遅れて「本当は別のがよかった？」と聞き、本命を選び直せる
  * - 小さな約束（F-11）：「これでいく！」は長押しで決定（自分で決めた感覚を残す）
  */
-export function ResultOverlay({ result, color, others, burstKey, onAgain, onRechoose, onDecide }: Props) {
+export function ResultOverlay({ result, reduceMotion = false, color, others, burstKey, onAgain, onRechoose, onDecide }: Props) {
   const [scale] = useState(() => new Animated.Value(0.3));
   const [fade] = useState(() => new Animated.Value(0));
   const [hold] = useState(() => new Animated.Value(0));
@@ -37,7 +39,7 @@ export function ResultOverlay({ result, color, others, burstKey, onAgain, onRech
   const decided = useRef(false);
 
   useEffect(() => {
-    scale.setValue(0.3);
+    scale.setValue(reduceMotion ? 1 : 0.3);
     fade.setValue(0);
     hold.setValue(0);
     decided.current = false;
@@ -47,7 +49,7 @@ export function ResultOverlay({ result, color, others, burstKey, onAgain, onRech
     ]).start();
     const t = setTimeout(() => setAsking(true), ASK_DELAY_MS);
     return () => clearTimeout(t);
-  }, [burstKey, scale, fade, hold]);
+  }, [burstKey, scale, fade, hold, reduceMotion]);
 
   const startHold = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -68,7 +70,7 @@ export function ResultOverlay({ result, color, others, burstKey, onAgain, onRech
 
   return (
     <Animated.View style={[styles.backdrop, { opacity: fade }]} accessibilityViewIsModal>
-      <Confetti burstKey={burstKey} />
+      {!reduceMotion && <Confetti burstKey={burstKey} />}
       <Animated.View style={[styles.card, { backgroundColor: color, transform: [{ scale }] }]}>
         <Text style={styles.caption}>決まり！</Text>
         <Text style={styles.result} numberOfLines={2} adjustsFontSizeToFit accessibilityLiveRegion="assertive">

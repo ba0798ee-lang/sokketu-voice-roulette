@@ -1,0 +1,59 @@
+# TestFlight 用のビルドと提出（2回目以降に使う）
+# Actions 画面の「TestFlight へビルド」→「Run workflow」で手動実行する。
+# 前提：1回目のビルドを本人のPCで行い、Appleの証明書と提出用のAPIキーを EAS に保存済みであること
+#       （手順：TestFlight初回ビルド手順書_SOKKETU）。EXPO_TOKEN（Expo のロボット用の鍵）はリポジトリの Secrets に登録済み
+name: TestFlight へビルド
+
+on:
+  workflow_dispatch:
+    inputs:
+      submit_only:
+        description: 'ビルドせず、最新のビルドだけを TestFlight に提出する'
+        type: boolean
+        default: false
+
+concurrency:
+  group: eas-build-ios
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: EAS CLI を用意する
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: 依存を入れる
+        run: npm ci
+
+      - name: 確認（型・lint・テスト）
+        run: |
+          npx tsc --noEmit
+          npx eslint .
+          npm test
+
+      # app.json に projectId を置いていないため、実行のたびに Expo のプロジェクトにつなぐ（Expo Go 配信と同じ）
+      - name: Expo のプロジェクトにつなぐ
+        run: eas init --non-interactive --force
+
+      - name: 最新のビルドだけを提出する
+        if: ${{ inputs.submit_only }}
+        run: eas submit --platform ios --profile production --latest --non-interactive --no-wait
+
+      - name: ビルドして TestFlight に提出する（ビルドは Expo のサーバーで続き、終わると自動で提出される）
+        if: ${{ !inputs.submit_only }}
+        env:
+          EAS_BUILD_NO_EXPO_GO_WARNING: 'true'
+        run: eas build --platform ios --profile production --non-interactive --no-wait --auto-submit

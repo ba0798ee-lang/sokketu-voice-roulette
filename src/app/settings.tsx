@@ -94,7 +94,8 @@ export default function Settings() {
       <View style={styles.about}>
         <Text style={styles.appName}>SOKKETU</Text>
         <Text style={styles.version}>バージョン {Constants.expoConfig?.version ?? ''}</Text>
-        <Text style={styles.produced}>Produced by Nudge Lab.</Text>
+        <Text style={styles.produced}>ナッジラボのアプリ</Text>
+        <Text style={styles.producedEn}>Produced by Nudge Lab.</Text>
       </View>
     </ScrollView>
   );
@@ -128,4 +129,5 @@ const styles = StyleSheet.create({
   appName: { fontSize: 20, fontWeight: '800', color: theme.text, letterSpacing: 2 },
   version: { fontSize: 13, color: theme.subText, marginTop: 4 },
   produced: { fontSize: 13, color: theme.subText, marginTop: 12 },
+  producedEn: { fontSize: 12, color: theme.subText, marginTop: 2 },
 });
