@@ -87,7 +87,13 @@ const styles = StyleSheet.create({
   row: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: theme.border },
   name: { fontSize: 15, fontFamily: font.bold, color: theme.text, marginBottom: 4 },
   options: { fontSize: 16, fontFamily: font.regular, color: theme.accent, lineHeight: 24 },
-  decided: { fontFamily: font.heavy },
+  // IPA Pゴシックは太字を持たないので、同じ色の影を少しずらして太く見せる
+  decided: {
+    fontFamily: font.heavy,
+    textShadowColor: theme.accent,
+    textShadowOffset: { width: 0.7, height: 0 },
+    textShadowRadius: 0.1,
+  },
   empty: { fontSize: 14, fontFamily: font.regular, color: theme.subText, marginTop: 8, lineHeight: 22 },
   tip: { fontSize: 12, fontFamily: font.regular, color: theme.subText },
   bottom: { height: 48 },
