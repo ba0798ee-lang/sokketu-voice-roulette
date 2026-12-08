@@ -4,7 +4,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { MAX_OPTION_LENGTH, MAX_OPTIONS, MAX_SETS, MIN_OPTIONS } from '@/lib/constants';
 import { cleanOption, splitOptions } from '@/lib/split';
 import { useStore } from '@/lib/store';
-import { font, theme } from '@/lib/theme';
+import { theme } from '@/lib/theme';
 
 /** 入力・編集：上で声でまとめて入れる → 下の欄で手で入れる・直す → 名前（任意）→ 回す */
 export default function Edit() {
@@ -170,14 +170,14 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { padding: 16, paddingBottom: 140 },
   voiceBox: { backgroundColor: theme.text, borderRadius: 24, padding: 18 },
-  voiceTitle: { fontSize: 17, fontFamily: font.bold, color: theme.background, marginBottom: 10 },
+  voiceTitle: { fontSize: 17, fontWeight: '600', color: theme.background, marginBottom: 10 },
   voiceInput: {
     minHeight: 92,
     backgroundColor: theme.card,
     borderRadius: 14,
     padding: 14,
     fontSize: 17,
-    fontFamily: font.regular,
+    fontWeight: '400',
     color: theme.text,
     textAlignVertical: 'top',
   },
@@ -188,21 +188,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: theme.background,
   },
-  voiceButtonText: { color: theme.text, fontSize: 16, fontFamily: font.bold },
-  hint: { marginTop: 10, color: theme.hintBg, fontSize: 13, fontFamily: font.regular, lineHeight: 20 },
+  voiceButtonText: { color: theme.text, fontSize: 16, fontWeight: '600' },
+  hint: { marginTop: 10, color: theme.hintBg, fontSize: 13, fontWeight: '400', lineHeight: 20 },
   listHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 28, marginBottom: 8 },
-  section: { fontSize: 15, fontFamily: font.bold, color: theme.text },
-  count: { fontSize: 14, fontFamily: font.regular, color: theme.subText },
+  section: { fontSize: 15, fontWeight: '600', color: theme.text },
+  count: { fontSize: 14, fontWeight: '400', color: theme.subText },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: 1,
     borderBottomColor: theme.border,
   },
-  optionInput: { flex: 1, fontSize: 18, fontFamily: font.regular, paddingVertical: 14, color: theme.text },
+  optionInput: { flex: 1, fontSize: 18, fontWeight: '400', paddingVertical: 14, color: theme.text },
   remove: { fontSize: 22, color: theme.subText, paddingLeft: 12 },
   addRow: { paddingVertical: 14 },
-  addText: { color: theme.accent, fontFamily: font.bold, fontSize: 15 },
+  addText: { color: theme.accent, fontWeight: '600', fontSize: 15 },
   nameHead: { marginTop: 28, marginBottom: 8 },
   nameInput: {
     backgroundColor: theme.card,
@@ -211,14 +211,14 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
     padding: 14,
     fontSize: 16,
-    fontFamily: font.regular,
+    fontWeight: '400',
     color: theme.text,
   },
   deleteButton: { marginTop: 32, alignItems: 'center', padding: 12 },
-  deleteText: { color: theme.danger, fontSize: 15, fontFamily: font.bold },
+  deleteText: { color: theme.danger, fontSize: 15, fontWeight: '600' },
   footer: { position: 'absolute', left: 16, right: 16, bottom: 36 },
   primary: { backgroundColor: theme.accent, borderRadius: 999, paddingVertical: 18, alignItems: 'center' },
-  primaryText: { color: theme.accentText, fontSize: 18, fontFamily: font.heavy },
+  primaryText: { color: theme.accentText, fontSize: 18, fontWeight: '800' },
   disabled: { opacity: 0.4 },
   pressed: { opacity: 0.7 },
 });

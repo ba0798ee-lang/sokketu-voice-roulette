@@ -1,7 +1,7 @@
 import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 import { WHEEL_LABEL_LENGTH } from '@/lib/constants';
-import { font, theme, WHEEL_COLORS } from '@/lib/theme';
+import { theme, WHEEL_COLORS } from '@/lib/theme';
 
 type Props = {
   options: string[];
@@ -57,7 +57,7 @@ export function Wheel({ options, rotation, size }: Props) {
                   x={c + r * 0.58}
                   y={c + fontSize * 0.35}
                   fontSize={fontSize}
-                  fontFamily={font.bold}
+                  fontWeight="600"
                   fill={theme.text}
                   textAnchor="middle"
                   transform={`rotate(${mid - 90} ${c} ${c})`}

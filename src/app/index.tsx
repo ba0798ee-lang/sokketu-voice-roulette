@@ -2,7 +2,7 @@ import { Link, router, Stack } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MAX_SETS } from '@/lib/constants';
 import { useStore } from '@/lib/store';
-import { font, theme } from '@/lib/theme';
+import { theme } from '@/lib/theme';
 
 /** ホーム：即決した回数と履歴への入口、保存したセット（最近使った順）、「新しく作る」 */
 export default function Home() {
@@ -90,16 +90,16 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  headerLink: { color: theme.text, fontSize: 16, fontFamily: font.bold },
+  headerLink: { color: theme.text, fontSize: 16, fontWeight: '600' },
   list: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 140 },
-  stats: { fontSize: 17, fontFamily: font.bold, color: theme.text, marginTop: 8 },
-  statsNum: { fontSize: 40, fontFamily: font.heavy, color: theme.accent },
+  stats: { fontSize: 17, fontWeight: '600', color: theme.text, marginTop: 8 },
+  statsNum: { fontSize: 40, fontWeight: '800', color: theme.accent },
   empty: { paddingTop: 32, paddingBottom: 8 },
-  emptyTitle: { fontSize: 26, fontFamily: font.heavy, color: theme.text, lineHeight: 38 },
-  emptyBody: { fontSize: 15, fontFamily: font.regular, color: theme.subText, marginTop: 12, lineHeight: 24 },
+  emptyTitle: { fontSize: 26, fontWeight: '800', color: theme.text, lineHeight: 38 },
+  emptyBody: { fontSize: 15, fontWeight: '400', color: theme.subText, marginTop: 12, lineHeight: 24 },
   historyLink: { alignSelf: 'flex-start', marginTop: 6, paddingVertical: 4 },
-  historyText: { fontSize: 13, fontFamily: font.regular, color: theme.subText, textDecorationLine: 'underline' },
-  section: { fontSize: 13, fontFamily: font.bold, color: theme.subText, marginTop: 32, marginBottom: 4 },
+  historyText: { fontSize: 13, fontWeight: '400', color: theme.subText, textDecorationLine: 'underline' },
+  section: { fontSize: 13, fontWeight: '600', color: theme.subText, marginTop: 32, marginBottom: 4 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -108,13 +108,13 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.border,
   },
   rowBody: { flex: 1 },
-  rowName: { fontSize: 19, fontFamily: font.bold, color: theme.text },
-  rowOptions: { fontSize: 14, fontFamily: font.regular, color: theme.subText, marginTop: 4 },
-  rowLast: { fontSize: 13, fontFamily: font.bold, color: theme.accent, marginTop: 4 },
+  rowName: { fontSize: 19, fontWeight: '600', color: theme.text },
+  rowOptions: { fontSize: 14, fontWeight: '400', color: theme.subText, marginTop: 4 },
+  rowLast: { fontSize: 13, fontWeight: '600', color: theme.accent, marginTop: 4 },
   editButton: { paddingLeft: 12, paddingVertical: 6 },
-  editText: { color: theme.subText, fontFamily: font.bold, fontSize: 14 },
+  editText: { color: theme.subText, fontWeight: '600', fontSize: 14 },
   footer: { position: 'absolute', left: 20, right: 20, bottom: 36 },
   newButton: { backgroundColor: theme.text, borderRadius: 999, paddingVertical: 18, alignItems: 'center' },
-  newText: { color: theme.background, fontSize: 18, fontFamily: font.heavy },
+  newText: { color: theme.background, fontSize: 18, fontWeight: '800' },
   pressed: { opacity: 0.7 },
 });

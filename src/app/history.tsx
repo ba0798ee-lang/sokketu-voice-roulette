@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { decidedFirst, sameOptions } from '@/lib/history';
 import { useStore } from '@/lib/store';
-import { font, theme } from '@/lib/theme';
+import { theme } from '@/lib/theme';
 
 /**
  * これまでの履歴（F-13）：保存したセットを上に、保存していない履歴をその下に並べる
@@ -82,20 +82,14 @@ function OptionLine({ options, decided }: { options: string[]; decided?: string 
 
 const styles = StyleSheet.create({
   container: { paddingHorizontal: 20, paddingTop: 12 },
-  section: { fontSize: 13, fontFamily: font.bold, color: theme.subText, marginBottom: 4 },
+  section: { fontSize: 13, fontWeight: '600', color: theme.subText, marginBottom: 4 },
   sectionGap: { marginTop: 32 },
   row: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: theme.border },
-  name: { fontSize: 15, fontFamily: font.bold, color: theme.text, marginBottom: 4 },
-  options: { fontSize: 16, fontFamily: font.regular, color: theme.accent, lineHeight: 24 },
-  // IPA Pゴシックは太字を持たないので、同じ色の影を少しずらして太く見せる
-  decided: {
-    fontFamily: font.heavy,
-    textShadowColor: theme.accent,
-    textShadowOffset: { width: 0.7, height: 0 },
-    textShadowRadius: 0.1,
-  },
-  empty: { fontSize: 14, fontFamily: font.regular, color: theme.subText, marginTop: 8, lineHeight: 22 },
-  tip: { fontSize: 12, fontFamily: font.regular, color: theme.subText },
+  name: { fontSize: 15, fontWeight: '600', color: theme.text, marginBottom: 4 },
+  options: { fontSize: 16, fontWeight: '400', color: theme.accent, lineHeight: 24 },
+  decided: { fontWeight: '800' },
+  empty: { fontSize: 14, fontWeight: '400', color: theme.subText, marginTop: 8, lineHeight: 22 },
+  tip: { fontSize: 12, fontWeight: '400', color: theme.subText },
   bottom: { height: 48 },
   pressed: { opacity: 0.6 },
 });

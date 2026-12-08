@@ -7,7 +7,7 @@ import { MIN_OPTIONS } from '@/lib/constants';
 import { useFeedback } from '@/lib/feedback';
 import { indexAtPointer, pickIndex, targetRotation } from '@/lib/spin';
 import { useStore } from '@/lib/store';
-import { font, theme } from '@/lib/theme';
+import { theme } from '@/lib/theme';
 
 /** 回転時間（仕様書 7章：約5.7秒。12/8 に1.5倍へ） */
 const SPIN_MS = 5700;
@@ -137,12 +137,12 @@ export default function Spin() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  message: { fontSize: 16, fontFamily: font.regular, color: theme.subText, textAlign: 'center' },
-  last: { textAlign: 'center', fontSize: 15, fontFamily: font.regular, color: theme.subText, marginTop: 12, paddingHorizontal: 16 },
+  message: { fontSize: 16, fontWeight: '400', color: theme.subText, textAlign: 'center' },
+  last: { textAlign: 'center', fontSize: 15, fontWeight: '400', color: theme.subText, marginTop: 12, paddingHorizontal: 16 },
   wheelArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: 16, paddingBottom: 40 },
   spinButton: { backgroundColor: theme.accent, borderRadius: 999, paddingVertical: 22, alignItems: 'center' },
-  spinText: { color: theme.accentText, fontSize: 22, fontFamily: font.heavy, letterSpacing: 4 },
+  spinText: { color: theme.accentText, fontSize: 22, fontWeight: '800', letterSpacing: 4 },
   disabled: { opacity: 0.5 },
   pressed: { opacity: 0.7 },
 });

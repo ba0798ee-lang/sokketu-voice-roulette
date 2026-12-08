@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { font, theme } from '@/lib/theme';
+import { theme } from '@/lib/theme';
 import { Confetti } from './Confetti';
 
 /** 長押しで決定するまでの時間（ミリ秒） */
@@ -123,7 +123,7 @@ export function ResultOverlay({ result, color, others, burstKey, onAgain, onRech
 const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(249,242,226,0.97)',
+    backgroundColor: 'rgba(255,255,255,0.97)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -135,13 +135,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     alignItems: 'center',
   },
-  caption: { fontSize: 15, fontFamily: font.bold, color: theme.text, opacity: 0.7, marginBottom: 6 },
-  result: { fontSize: 60, fontFamily: font.heavy, color: theme.text, textAlign: 'center', lineHeight: 72 },
+  caption: { fontSize: 15, fontWeight: '600', color: theme.text, opacity: 0.7, marginBottom: 6 },
+  result: { fontSize: 60, fontWeight: '800', color: theme.text, textAlign: 'center', lineHeight: 72 },
   askArea: { minHeight: 64, width: '100%', alignItems: 'center', justifyContent: 'center', marginTop: 16 },
-  ask: { fontSize: 14, fontFamily: font.regular, color: theme.subText, textAlign: 'center' },
-  askLink: { fontSize: 15, fontFamily: font.bold, color: theme.accent, textAlign: 'center', marginTop: 4 },
+  ask: { fontSize: 14, fontWeight: '400', color: theme.subText, textAlign: 'center' },
+  askLink: { fontSize: 15, fontWeight: '600', color: theme.accent, textAlign: 'center', marginTop: 4 },
   pickBox: { width: '100%' },
-  pickTitle: { fontSize: 14, fontFamily: font.regular, color: theme.subText, textAlign: 'center', marginBottom: 8 },
+  pickTitle: { fontSize: 14, fontWeight: '400', color: theme.subText, textAlign: 'center', marginBottom: 8 },
   pickList: { maxHeight: 150 },
   pickListInner: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   pickChip: {
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     borderColor: theme.accent,
     backgroundColor: theme.card,
   },
-  pickChipText: { fontSize: 16, fontFamily: font.bold, color: theme.accent },
+  pickChipText: { fontSize: 16, fontWeight: '600', color: theme.accent },
   decide: {
     width: '100%',
     marginTop: 16,
@@ -163,8 +163,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   decideFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: theme.accent },
-  decideText: { fontSize: 18, fontFamily: font.heavy, color: theme.accentText },
+  decideText: { fontSize: 18, fontWeight: '800', color: theme.accentText },
   againWrap: { marginTop: 16, padding: 6 },
-  againText: { fontSize: 15, fontFamily: font.bold, color: theme.subText },
+  againText: { fontSize: 15, fontWeight: '600', color: theme.subText },
   pressed: { opacity: 0.7 },
 });
