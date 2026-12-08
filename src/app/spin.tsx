@@ -100,8 +100,17 @@ export default function Spin() {
       </View>
       {result !== null && (
         <ResultOverlay
+          // 選び直すたびに作り直して、問いかけ・長押しの状態を最初に戻す
+          key={burstKey}
           result={result}
+          others={options.filter((o) => o !== result)}
           burstKey={burstKey}
+          onRechoose={(o) => {
+            // 本命を選び直したら、その候補で改めて「決まり！」を出す
+            setResult(o);
+            setBurstKey((k) => k + 1);
+            win();
+          }}
           onAgain={() => {
             setResult(null);
             start();
