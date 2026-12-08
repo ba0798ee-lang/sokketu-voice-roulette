@@ -2,20 +2,21 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ResultOverlay } from '@/components/ResultOverlay';
-import { Wheel } from '@/components/Wheel';
+import { Wheel, wheelColor } from '@/components/Wheel';
 import { MIN_OPTIONS } from '@/lib/constants';
 import { useFeedback } from '@/lib/feedback';
 import { indexAtPointer, pickIndex, targetRotation } from '@/lib/spin';
 import { useStore } from '@/lib/store';
-import { theme } from '@/lib/theme';
+import { font, theme } from '@/lib/theme';
 
-/** 回転時間（仕様書 7章：3〜4秒） */
-const SPIN_MS = 3800;
+/** 回転時間（仕様書 7章：約5.7秒。12/8 に1.5倍へ） */
+const SPIN_MS = 5700;
 
 /** ルーレット：円盤＋「回す」→ 止まったら決定演出 */
 export default function Spin() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { sets, draft, touchSet, recordResult, countDecision } = useStore();
+  const { sets, draft, touchSet, recordResult, countDecision, recordSpin } = useStore();
+  const recorded = useRef(false);
   const set = id ? sets.find((s) => s.id === id) : undefined;
   // 回している間に並び順が変わっても候補が変わらないよう、開いたときの候補で固定する
   const [options] = useState(() => (set ? set.options : draft));
@@ -53,6 +54,11 @@ export default function Spin() {
     setResult(null);
     setSpinning(true);
     if (set) touchSet(set.id);
+    // 画面を開いて最初に回したときだけ履歴に残す
+    if (!recorded.current) {
+      recorded.current = true;
+      recordSpin(options);
+    }
     const target = pickIndex(options.length);
     const to = targetRotation(current.current, target, options.length);
     Animated.timing(rotation, {
@@ -103,6 +109,7 @@ export default function Spin() {
           // 選び直すたびに作り直して、問いかけ・長押しの状態を最初に戻す
           key={burstKey}
           result={result}
+          color={wheelColor(Math.max(0, options.indexOf(result)))}
           others={options.filter((o) => o !== result)}
           burstKey={burstKey}
           onRechoose={(o) => {
@@ -129,12 +136,12 @@ export default function Spin() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  message: { fontSize: 16, color: theme.subText, textAlign: 'center' },
-  last: { textAlign: 'center', fontSize: 15, color: theme.subText, marginTop: 12, paddingHorizontal: 16 },
+  message: { fontSize: 16, fontFamily: font.regular, color: theme.subText, textAlign: 'center' },
+  last: { textAlign: 'center', fontSize: 15, fontFamily: font.regular, color: theme.subText, marginTop: 12, paddingHorizontal: 16 },
   wheelArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: 16, paddingBottom: 40 },
-  spinButton: { backgroundColor: theme.accent, borderRadius: 20, paddingVertical: 22, alignItems: 'center' },
-  spinText: { color: theme.accentText, fontSize: 22, fontWeight: '900' },
+  spinButton: { backgroundColor: theme.accent, borderRadius: 999, paddingVertical: 22, alignItems: 'center' },
+  spinText: { color: theme.accentText, fontSize: 22, fontFamily: font.heavy, letterSpacing: 4 },
   disabled: { opacity: 0.5 },
   pressed: { opacity: 0.7 },
 });

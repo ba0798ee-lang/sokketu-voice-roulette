@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { HistoryEntry } from './history';
 import { DEFAULT_SETTINGS, DEFAULT_STATS, type RouletteSet, type Settings, type Stats } from './types';
 
-const KEYS = { sets: 'sets', settings: 'settings', stats: 'stats' } as const;
+const KEYS = { sets: 'sets', settings: 'settings', stats: 'stats', history: 'history' } as const;
 
 /** JSON を安全に読む。壊れていたら元データを別キーに退避して初期値で起動する */
 async function readJson<T>(key: string, fallback: T): Promise<T> {
@@ -40,4 +41,13 @@ export async function loadStats(): Promise<Stats> {
 
 export async function saveStats(stats: Stats): Promise<void> {
   await AsyncStorage.setItem(KEYS.stats, JSON.stringify(stats));
+}
+
+export async function loadHistory(): Promise<HistoryEntry[]> {
+  const list = await readJson<HistoryEntry[]>(KEYS.history, []);
+  return list.filter((h) => h && Array.isArray(h.options));
+}
+
+export async function saveHistory(list: HistoryEntry[]): Promise<void> {
+  await AsyncStorage.setItem(KEYS.history, JSON.stringify(list));
 }

@@ -24,7 +24,7 @@ export function targetRotation(
   current: number,
   target: number,
   count: number,
-  spins = 5,
+  spins = 7,
   random: () => number = Math.random,
 ): number {
   const seg = 360 / count;

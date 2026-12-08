@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { MAX_SETS } from './constants.ts';
 import { rescheduleReminder } from './notifications';
-import { loadSets, loadSettings, loadStats, saveSets, saveSettings, saveStats } from './storage';
+import { addHistory, type HistoryEntry } from './history';
+import { loadHistory, loadSets, loadSettings, loadStats, saveHistory, saveSets, saveSettings, saveStats } from './storage';
 import { DEFAULT_SETTINGS, DEFAULT_STATS, type RouletteSet, type Settings, type Stats } from './types';
 
 type Store = {
@@ -23,6 +24,10 @@ type Store = {
   /** 「これに決定」した結果を前回の結果として残す（上書き） */
   recordResult: (id: string, option: string) => Promise<void>;
   updateSettings: (settings: Settings) => Promise<void>;
+  /** 回した候補の履歴（新しい順） */
+  history: HistoryEntry[];
+  /** 回したときに履歴へ残す */
+  recordSpin: (options: string[]) => Promise<void>;
 };
 
 const StoreContext = createContext<Store | null>(null);
@@ -41,10 +46,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [draft, setDraft] = useState<string[]>([]);
   const [stats, setStats] = useState<Stats>(DEFAULT_STATS);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
 
   useEffect(() => {
     (async () => {
-      const [s, st, sts] = await Promise.all([loadSets(), loadSettings(), loadStats()]);
+      const [s, st, sts, h] = await Promise.all([loadSets(), loadSettings(), loadStats(), loadHistory()]);
+      setHistory(h);
       setSets(sortByRecent(s));
       setSettings(st);
       setStats(sts);
@@ -103,6 +110,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     await saveStats(next);
   }, [stats]);
 
+  const recordSpin = useCallback(
+    async (options: string[]) => {
+      const next = addHistory(history, options, new Date().toISOString());
+      setHistory(next);
+      await saveHistory(next);
+    },
+    [history],
+  );
+
   const updateSettings = useCallback(async (next: Settings) => {
     setSettings(next);
     await saveSettings(next);
@@ -110,8 +126,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ ready, sets, settings, stats, countDecision, draft, setDraft, saveSet, deleteSet, touchSet, recordResult, updateSettings }),
-    [ready, sets, settings, stats, countDecision, draft, saveSet, deleteSet, touchSet, recordResult, updateSettings],
+    () => ({
+      ready, sets, settings, stats, countDecision, draft, setDraft, saveSet, deleteSet, touchSet, recordResult,
+      updateSettings, history, recordSpin,
+    }),
+    [ready, sets, settings, stats, countDecision, draft, saveSet, deleteSet, touchSet, recordResult, updateSettings, history, recordSpin],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

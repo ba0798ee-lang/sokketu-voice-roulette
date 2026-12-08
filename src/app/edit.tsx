@@ -4,9 +4,9 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { MAX_OPTION_LENGTH, MAX_OPTIONS, MAX_SETS, MIN_OPTIONS } from '@/lib/constants';
 import { cleanOption, splitOptions } from '@/lib/split';
 import { useStore } from '@/lib/store';
-import { theme } from '@/lib/theme';
+import { font, theme } from '@/lib/theme';
 
-/** 入力・編集：候補を1つずつ（声でも文字でも）またはまとめて話して入れる → 名前（任意）→ 回す */
+/** 入力・編集：上で声でまとめて入れる → 下の欄で手で入れる・直す → 名前（任意）→ 回す */
 export default function Edit() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { sets, saveSet, deleteSet, setDraft } = useStore();
@@ -81,19 +81,42 @@ export default function Edit() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        <Text style={styles.step}>
-          ① 候補（{cleaned.length}/{MAX_OPTIONS}）
-        </Text>
-        <Text style={styles.note}>欄をタップして、キーボードの🎤で話すか文字で入れてください。</Text>
-        <View style={styles.boxesGap} />
+        {/* 声でまとめて入れる（いちばん上） */}
+        <View style={styles.voiceBox}>
+          <Text style={styles.voiceTitle}>🎤 話して入れる</Text>
+          <TextInput
+            value={voice}
+            onChangeText={setVoice}
+            multiline
+            placeholder={'ここをタップして、キーボードのマイクで\n「たこ焼きとから揚げとトマト」'}
+            placeholderTextColor={theme.subText}
+            style={styles.voiceInput}
+            accessibilityLabel="話して入れる"
+          />
+          <Pressable
+            onPress={addFromVoice}
+            disabled={!voice.trim()}
+            style={({ pressed }) => [styles.voiceButton, !voice.trim() && styles.disabled, pressed && styles.pressed]}
+          >
+            <Text style={styles.voiceButtonText}>候補に入れる</Text>
+          </Pressable>
+          {hint && <Text style={styles.hint}>{hint}</Text>}
+        </View>
+
+        {/* 手で入れる・直す */}
+        <View style={styles.listHead}>
+          <Text style={styles.section}>候補</Text>
+          <Text style={styles.count}>
+            {cleaned.length}/{MAX_OPTIONS}
+          </Text>
+        </View>
         {boxes.map((opt, i) => (
           <View key={i} style={styles.optionRow}>
-            <Text style={styles.letter}>{i + 1}</Text>
             <TextInput
               value={opt}
               onChangeText={(t) => updateBox(i, t)}
               maxLength={MAX_OPTION_LENGTH}
-              placeholder="タップして入力"
+              placeholder="手で入れる"
               placeholderTextColor={theme.subText}
               style={styles.optionInput}
               accessibilityLabel={`候補${i + 1}`}
@@ -106,39 +129,17 @@ export default function Edit() {
           </View>
         ))}
         {boxes.length < MAX_OPTIONS && (
-          <Pressable onPress={addBox} style={styles.addRow}>
-            <Text style={styles.addText}>＋ 候補を追加</Text>
+          <Pressable onPress={addBox} style={styles.addRow} hitSlop={6}>
+            <Text style={styles.addText}>＋ 欄を足す</Text>
           </Pressable>
         )}
 
-        <Text style={styles.step}>🎤 まとめて話して入れる（べんり）</Text>
-        <TextInput
-          value={voice}
-          onChangeText={setVoice}
-          multiline
-          placeholder={`ここをタップ → キーボードの🎤を押して\n「たこ焼きとから揚げとトマト」のように話す`}
-          placeholderTextColor={theme.subText}
-          style={styles.voiceInput}
-        />
-        <Pressable
-          onPress={addFromVoice}
-          disabled={!voice.trim()}
-          style={({ pressed }) => [styles.secondary, !voice.trim() && styles.disabled, pressed && styles.pressed]}
-        >
-          <Text style={styles.secondaryText}>候補に入れる</Text>
-        </Pressable>
-        {hint && (
-          <View style={styles.hint}>
-            <Text style={styles.hintText}>{hint}</Text>
-          </View>
-        )}
-
-        <Text style={styles.step}>② 名前（保存するときだけ）</Text>
+        <Text style={[styles.section, styles.nameHead]}>名前を付けて保存</Text>
         <TextInput
           value={name}
           onChangeText={setName}
           maxLength={20}
-          placeholder="例: 平日ランチ（空なら保存しないで回す）"
+          placeholder="平日ランチ など（空なら保存しない）"
           placeholderTextColor={theme.subText}
           style={styles.nameInput}
         />
@@ -168,68 +169,56 @@ export default function Edit() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { padding: 16, paddingBottom: 140 },
-  step: { fontSize: 16, fontWeight: '800', color: theme.text, marginTop: 20, marginBottom: 8 },
+  voiceBox: { backgroundColor: theme.text, borderRadius: 24, padding: 18 },
+  voiceTitle: { fontSize: 17, fontFamily: font.bold, color: theme.background, marginBottom: 10 },
   voiceInput: {
-    minHeight: 96,
+    minHeight: 92,
     backgroundColor: theme.card,
     borderRadius: 14,
-    borderWidth: 2,
-    borderColor: theme.accent,
     padding: 14,
     fontSize: 17,
+    fontFamily: font.regular,
     color: theme.text,
     textAlignVertical: 'top',
   },
-  note: { fontSize: 13, color: theme.subText, marginTop: 6, lineHeight: 19 },
-  secondary: {
+  voiceButton: {
     marginTop: 10,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: theme.accent,
+    borderRadius: 999,
     paddingVertical: 12,
     alignItems: 'center',
-    backgroundColor: theme.card,
+    backgroundColor: theme.background,
   },
-  secondaryText: { color: theme.accent, fontSize: 16, fontWeight: '800' },
-  hint: { marginTop: 10, backgroundColor: theme.hintBg, borderRadius: 12, padding: 12 },
-  hintText: { color: theme.hintText, fontSize: 14, lineHeight: 20 },
+  voiceButtonText: { color: theme.text, fontSize: 16, fontFamily: font.bold },
+  hint: { marginTop: 10, color: theme.hintBg, fontSize: 13, fontFamily: font.regular, lineHeight: 20 },
+  listHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 28, marginBottom: 8 },
+  section: { fontSize: 15, fontFamily: font.bold, color: theme.text },
+  count: { fontSize: 14, fontFamily: font.regular, color: theme.subText },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.card,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: theme.border,
-    paddingHorizontal: 14,
-    marginBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.border,
   },
-  optionInput: { flex: 1, fontSize: 17, paddingVertical: 12, color: theme.text },
-  boxesGap: { height: 16 },
-  addRow: {
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: theme.accent,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  addText: { color: theme.accent, fontWeight: '700', fontSize: 15 },
-  letter: { width: 28, fontSize: 18, fontWeight: '900', color: theme.accent },
+  optionInput: { flex: 1, fontSize: 18, fontFamily: font.regular, paddingVertical: 14, color: theme.text },
   remove: { fontSize: 22, color: theme.subText, paddingLeft: 12 },
+  addRow: { paddingVertical: 14 },
+  addText: { color: theme.accent, fontFamily: font.bold, fontSize: 15 },
+  nameHead: { marginTop: 28, marginBottom: 8 },
   nameInput: {
     backgroundColor: theme.card,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: theme.border,
     padding: 14,
-    fontSize: 17,
+    fontSize: 16,
+    fontFamily: font.regular,
     color: theme.text,
   },
   deleteButton: { marginTop: 32, alignItems: 'center', padding: 12 },
-  deleteText: { color: theme.danger, fontSize: 15, fontWeight: '700' },
+  deleteText: { color: theme.danger, fontSize: 15, fontFamily: font.bold },
   footer: { position: 'absolute', left: 16, right: 16, bottom: 36 },
-  primary: { backgroundColor: theme.accent, borderRadius: 18, paddingVertical: 18, alignItems: 'center' },
-  primaryText: { color: theme.accentText, fontSize: 18, fontWeight: '800' },
+  primary: { backgroundColor: theme.accent, borderRadius: 999, paddingVertical: 18, alignItems: 'center' },
+  primaryText: { color: theme.accentText, fontSize: 18, fontFamily: font.heavy },
   disabled: { opacity: 0.4 },
   pressed: { opacity: 0.7 },
 });

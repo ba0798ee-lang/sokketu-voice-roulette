@@ -1,7 +1,7 @@
 import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 import { WHEEL_LABEL_LENGTH } from '@/lib/constants';
-import { WHEEL_COLORS } from '@/lib/theme';
+import { font, theme, WHEEL_COLORS } from '@/lib/theme';
 
 type Props = {
   options: string[];
@@ -9,6 +9,11 @@ type Props = {
   rotation: Animated.Value;
   size: number;
 };
+
+/** i 番の候補の色（結果画面でも同じ色を使う） */
+export function wheelColor(i: number): string {
+  return WHEEL_COLORS[i % WHEEL_COLORS.length];
+}
 
 /** 上から時計回りの角度 deg の、半径 r の点 */
 function point(c: number, r: number, deg: number) {
@@ -28,7 +33,7 @@ export function Wheel({ options, rotation, size }: Props) {
   const seg = 360 / n;
   const fontSize = n <= 4 ? 20 : n <= 7 ? 17 : 15;
   // 候補は最大10個・色も10色なので、隣同士が同じ色になることはない
-  const color = (i: number) => WHEEL_COLORS[i % WHEEL_COLORS.length];
+  const color = wheelColor;
 
   const spin = rotation.interpolate({ inputRange: [0, 360], outputRange: ['0deg', '360deg'], extrapolate: 'extend' });
 
@@ -46,14 +51,14 @@ export function Wheel({ options, rotation, size }: Props) {
             const mid = a0 + seg / 2;
             return (
               <G key={i}>
-                <Path d={d} fill={color(i)} stroke="#FFFFFF" strokeWidth={3} />
+                <Path d={d} fill={color(i)} stroke={theme.background} strokeWidth={3} />
                 {/* 文字は中心から外に向かって読む向きに置く */}
                 <SvgText
                   x={c + r * 0.58}
                   y={c + fontSize * 0.35}
                   fontSize={fontSize}
-                  fontWeight="bold"
-                  fill="#FFFFFF"
+                  fontFamily={font.bold}
+                  fill={theme.text}
                   textAnchor="middle"
                   transform={`rotate(${mid - 90} ${c} ${c})`}
                 >
@@ -62,7 +67,7 @@ export function Wheel({ options, rotation, size }: Props) {
               </G>
             );
           })}
-          <Circle cx={c} cy={c} r={r * 0.13} fill="#FFFFFF" />
+          <Circle cx={c} cy={c} r={r * 0.11} fill={theme.text} />
         </Svg>
       </Animated.View>
       {/* 針（回らない） */}
@@ -83,6 +88,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 34,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: '#1C1C1E',
+    borderTopColor: theme.text,
   },
 });

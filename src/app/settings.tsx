@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { requestPermission, WEEKDAY_LABELS } from '@/lib/notifications';
 import { useStore } from '@/lib/store';
-import { theme } from '@/lib/theme';
+import { font, theme } from '@/lib/theme';
 
 /** 月〜日の順で並べる（1=日 … 7=土） */
 const WEEK_ORDER = [2, 3, 4, 5, 6, 7, 1];
@@ -40,7 +40,7 @@ export default function Settings() {
               「迷ったら SOKKETU」を自分で決めておく機能です。決めた曜日と時刻に「今日のランチ、3秒で決めませんか？」と届きます。
             </Text>
           </View>
-          <Switch value={r.enabled} onValueChange={toggleReminder} trackColor={{ true: theme.accent }} />
+          <Switch value={r.enabled} onValueChange={toggleReminder} trackColor={{ true: theme.text }} />
         </View>
         {r.enabled && (
           <>
@@ -85,7 +85,7 @@ export default function Settings() {
           <Switch
             value={settings.muted}
             onValueChange={(muted) => updateSettings({ ...settings, muted })}
-            trackColor={{ true: theme.accent }}
+            trackColor={{ true: theme.text }}
           />
         </View>
       </View>
@@ -106,8 +106,8 @@ const styles = StyleSheet.create({
   gap: { marginTop: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowText: { flex: 1 },
-  label: { fontSize: 17, fontWeight: '700', color: theme.text },
-  note: { fontSize: 13, color: theme.subText, marginTop: 4, lineHeight: 19 },
+  label: { fontSize: 17, fontFamily: font.bold, color: theme.text },
+  note: { fontSize: 13, fontFamily: font.regular, color: theme.subText, marginTop: 4, lineHeight: 19 },
   days: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 },
   day: {
     width: 38,
@@ -119,13 +119,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dayOn: { backgroundColor: theme.accent, borderColor: theme.accent },
-  dayText: { fontSize: 15, fontWeight: '700', color: theme.subText },
+  dayText: { fontSize: 15, fontFamily: font.bold, color: theme.subText },
   dayTextOn: { color: theme.accentText },
   timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 },
   warn: { fontSize: 13, color: theme.danger, marginTop: 8 },
   footnote: { fontSize: 13, color: theme.subText, marginTop: 10, marginHorizontal: 4 },
   about: { alignItems: 'center', marginTop: 48 },
-  appName: { fontSize: 20, fontWeight: '900', color: theme.text, letterSpacing: 2 },
+  appName: { fontSize: 20, fontFamily: font.heavy, color: theme.text, letterSpacing: 2 },
   version: { fontSize: 13, color: theme.subText, marginTop: 4 },
   produced: { fontSize: 13, color: theme.subText, marginTop: 12 },
 });

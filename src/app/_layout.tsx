@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { configureNotificationHandler } from '@/lib/notifications';
 import { StoreProvider } from '@/lib/store';
-import { theme } from '@/lib/theme';
+import { font, theme } from '@/lib/theme';
 
 configureNotificationHandler();
 
@@ -16,7 +16,7 @@ export default function RootLayout() {
           screenOptions={{
             headerStyle: { backgroundColor: theme.background },
             headerTintColor: theme.accent,
-            headerTitleStyle: { color: theme.text },
+            headerTitleStyle: { color: theme.text, fontFamily: font.bold },
             headerShadowVisible: false,
             contentStyle: { backgroundColor: theme.background },
             headerBackButtonDisplayMode: 'minimal',
@@ -26,6 +26,7 @@ export default function RootLayout() {
           <Stack.Screen name="edit" options={{ title: '候補を入れる' }} />
           <Stack.Screen name="spin" options={{ title: '' }} />
           <Stack.Screen name="settings" options={{ title: '設定' }} />
+          <Stack.Screen name="history" options={{ title: 'これまでの履歴' }} />
         </Stack>
       </StoreProvider>
     </GestureHandlerRootView>
