@@ -25,7 +25,9 @@ export async function saveSets(sets: RouletteSet[]): Promise<void> {
 }
 
 export async function loadSettings(): Promise<Settings> {
-  return { ...DEFAULT_SETTINGS, ...(await readJson<Partial<Settings>>(KEYS.settings, {})) };
+  const saved = await readJson<Partial<Settings>>(KEYS.settings, {});
+  // 旧版（reminder なし）のデータにも初期値を足す
+  return { ...DEFAULT_SETTINGS, ...saved, reminder: { ...DEFAULT_SETTINGS.reminder, ...saved.reminder } };
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {

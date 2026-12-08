@@ -1,8 +1,11 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { configureNotificationHandler } from '@/lib/notifications';
 import { StoreProvider } from '@/lib/store';
 import { theme } from '@/lib/theme';
+
+configureNotificationHandler();
 
 export default function RootLayout() {
   return (

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { MAX_SETS } from './constants.ts';
+import { rescheduleReminder } from './notifications';
 import { loadSets, loadSettings, loadStats, saveSets, saveSettings, saveStats } from './storage';
 import { DEFAULT_SETTINGS, DEFAULT_STATS, type RouletteSet, type Settings, type Stats } from './types';
 
@@ -47,6 +48,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setSets(sortByRecent(s));
       setSettings(st);
       setStats(sts);
+      // 起動時に入れ直して、予約の取り残しやずれを防ぐ
+      rescheduleReminder(st.reminder).catch(() => {});
       setReady(true);
     })();
   }, []);
@@ -103,6 +106,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const updateSettings = useCallback(async (next: Settings) => {
     setSettings(next);
     await saveSettings(next);
+    await rescheduleReminder(next.reminder).catch(() => {});
   }, []);
 
   const value = useMemo(
