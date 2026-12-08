@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { sameOptions } from '@/lib/history';
 import { useStore } from '@/lib/store';
 import { font, theme } from '@/lib/theme';
@@ -9,13 +9,20 @@ import { font, theme } from '@/lib/theme';
  * タップすると同じ候補でルーレット画面へ
  */
 export default function History() {
-  const { sets, history, setDraft } = useStore();
+  const { sets, history, setDraft, removeHistory } = useStore();
   const unsaved = history.filter((h) => !sets.some((s) => sameOptions(s.options, h.options)));
 
   const openUnsaved = (options: string[]) => {
     setDraft(options);
     router.push('/spin');
   };
+
+  /** 長押しで消すか聞く（保存していない履歴だけ。保存したセットは「編集」から消す） */
+  const confirmRemove = (spunAt: string, options: string[]) =>
+    Alert.alert('この履歴を消しますか？', options.join('、'), [
+      { text: 'やめる', style: 'cancel' },
+      { text: '消す', style: 'destructive', onPress: () => removeHistory(spunAt) },
+    ]);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -36,6 +43,7 @@ export default function History() {
       )}
 
       <Text style={[styles.section, sets.length > 0 && styles.sectionGap]}>保存していない履歴</Text>
+      {unsaved.length > 0 && <Text style={styles.tip}>長押しで消せます</Text>}
       {unsaved.length === 0 ? (
         <Text style={styles.empty}>まだありません。名前を付けずに回すと、ここに残ります。</Text>
       ) : (
@@ -43,8 +51,9 @@ export default function History() {
           <Pressable
             key={h.spunAt}
             onPress={() => openUnsaved(h.options)}
+            onLongPress={() => confirmRemove(h.spunAt, h.options)}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-            accessibilityHint="この候補でルーレットを開きます"
+            accessibilityHint="この候補でルーレットを開きます。長押しで消せます"
           >
             <Text style={styles.options}>{h.options.join('、')}</Text>
           </Pressable>
@@ -63,6 +72,7 @@ const styles = StyleSheet.create({
   name: { fontSize: 15, fontFamily: font.bold, color: theme.text, marginBottom: 4 },
   options: { fontSize: 16, fontFamily: font.bold, color: theme.accent, lineHeight: 24 },
   empty: { fontSize: 14, fontFamily: font.regular, color: theme.subText, marginTop: 8, lineHeight: 22 },
+  tip: { fontSize: 12, fontFamily: font.regular, color: theme.subText },
   bottom: { height: 48 },
   pressed: { opacity: 0.6 },
 });

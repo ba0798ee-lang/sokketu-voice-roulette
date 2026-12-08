@@ -28,6 +28,8 @@ type Store = {
   history: HistoryEntry[];
   /** 回したときに履歴へ残す */
   recordSpin: (options: string[]) => Promise<void>;
+  /** 履歴から1件消す（spunAt で指定） */
+  removeHistory: (spunAt: string) => Promise<void>;
 };
 
 const StoreContext = createContext<Store | null>(null);
@@ -119,6 +121,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [history],
   );
 
+  const removeHistory = useCallback(
+    async (spunAt: string) => {
+      const next = history.filter((h) => h.spunAt !== spunAt);
+      setHistory(next);
+      await saveHistory(next);
+    },
+    [history],
+  );
+
   const updateSettings = useCallback(async (next: Settings) => {
     setSettings(next);
     await saveSettings(next);
@@ -128,9 +139,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       ready, sets, settings, stats, countDecision, draft, setDraft, saveSet, deleteSet, touchSet, recordResult,
-      updateSettings, history, recordSpin,
+      updateSettings, history, recordSpin, removeHistory,
     }),
-    [ready, sets, settings, stats, countDecision, draft, saveSet, deleteSet, touchSet, recordResult, updateSettings, history, recordSpin],
+    [ready, sets, settings, stats, countDecision, draft, saveSet, deleteSet, touchSet, recordResult, updateSettings, history, recordSpin, removeHistory],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
