@@ -2,7 +2,7 @@
  * SOKKETU のデザイン（仕様書 11章）
  * - 色は「円盤」からしか来ない：画面は紙（アイコンの背景色）と墨の2色で静かに保ち、
  *   色が付くのはルーレットの色と、決めるボタンのコーラルだけ
- * - 書体はヒラギノ角ゴシック。ふだんは W3／W6、決まった結果と回数だけ W8 で大きく
+ * - 書体は IPA Pゴシック（12/8 本人指定。画面イメージと同じ書体）。太さは1種類だけなので、強弱は大きさで付ける
  */
 export const theme = {
   /** 紙（アイコンの背景と同じ） */
@@ -22,11 +22,12 @@ export const theme = {
   hintText: '#6B5A33',
 };
 
-/** 書体（iOS 標準のヒラギノ角ゴシック） */
+/** 書体（assets/fonts/IPAPGothic.ttf を起動時に読み込む。IPAフォントライセンスv1.0） */
+export const FONT_FAMILY = 'IPAPGothic';
 export const font = {
-  regular: 'HiraginoSans-W3',
-  bold: 'HiraginoSans-W6',
-  heavy: 'HiraginoSans-W8',
+  regular: FONT_FAMILY,
+  bold: FONT_FAMILY,
+  heavy: FONT_FAMILY,
 };
 
 /** 円盤の色（アイコンのパステル）。文字は墨で載せる。隣り合う色が似ないように並べている */

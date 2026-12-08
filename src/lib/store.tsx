@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { MAX_SETS } from './constants.ts';
 import { rescheduleReminder } from './notifications';
-import { addHistory, type HistoryEntry } from './history';
+import { addHistory, setDecided, type HistoryEntry } from './history';
 import { loadHistory, loadSets, loadSettings, loadStats, saveHistory, saveSets, saveSettings, saveStats } from './storage';
 import { DEFAULT_SETTINGS, DEFAULT_STATS, type RouletteSet, type Settings, type Stats } from './types';
 
@@ -30,6 +30,8 @@ type Store = {
   recordSpin: (options: string[]) => Promise<void>;
   /** 履歴から1件消す（spunAt で指定） */
   removeHistory: (spunAt: string) => Promise<void>;
+  /** 決まった候補を履歴に残す */
+  recordDecided: (options: string[], option: string) => Promise<void>;
 };
 
 const StoreContext = createContext<Store | null>(null);
@@ -121,6 +123,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [history],
   );
 
+  const recordDecided = useCallback(
+    async (options: string[], option: string) => {
+      const next = setDecided(history, options, option);
+      setHistory(next);
+      await saveHistory(next);
+    },
+    [history],
+  );
+
   const removeHistory = useCallback(
     async (spunAt: string) => {
       const next = history.filter((h) => h.spunAt !== spunAt);
@@ -139,9 +150,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       ready, sets, settings, stats, countDecision, draft, setDraft, saveSet, deleteSet, touchSet, recordResult,
-      updateSettings, history, recordSpin, removeHistory,
+      updateSettings, history, recordSpin, removeHistory, recordDecided,
     }),
-    [ready, sets, settings, stats, countDecision, draft, saveSet, deleteSet, touchSet, recordResult, updateSettings, history, recordSpin, removeHistory],
+    [ready, sets, settings, stats, countDecision, draft, saveSet, deleteSet, touchSet, recordResult, updateSettings, history, recordSpin, removeHistory, recordDecided],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

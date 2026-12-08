@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { sameOptions } from '@/lib/history';
+import { decidedFirst, sameOptions } from '@/lib/history';
 import { useStore } from '@/lib/store';
 import { font, theme } from '@/lib/theme';
 
@@ -36,7 +36,7 @@ export default function History() {
               style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             >
               <Text style={styles.name}>{s.name}</Text>
-              <Text style={styles.options}>{s.options.join('、')}</Text>
+              <OptionLine options={s.options} decided={s.lastResult?.option} />
             </Pressable>
           ))}
         </>
@@ -55,12 +55,28 @@ export default function History() {
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             accessibilityHint="この候補でルーレットを開きます。長押しで消せます"
           >
-            <Text style={styles.options}>{h.options.join('、')}</Text>
+            <OptionLine options={h.options} decided={h.decided} />
           </Pressable>
         ))
       )}
       <View style={styles.bottom} />
     </ScrollView>
+  );
+}
+
+/** 候補をオレンジで「XXX、XXX、XXX」と並べる。決まった候補は先頭に太字で */
+function OptionLine({ options, decided }: { options: string[]; decided?: string }) {
+  const list = decidedFirst(options, decided);
+  const hasDecided = !!decided && options.includes(decided);
+  return (
+    <Text style={styles.options}>
+      {list.map((o, i) => (
+        <Text key={o} style={hasDecided && i === 0 ? styles.decided : undefined}>
+          {i > 0 ? '、' : ''}
+          {o}
+        </Text>
+      ))}
+    </Text>
   );
 }
 
@@ -70,7 +86,8 @@ const styles = StyleSheet.create({
   sectionGap: { marginTop: 32 },
   row: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: theme.border },
   name: { fontSize: 15, fontFamily: font.bold, color: theme.text, marginBottom: 4 },
-  options: { fontSize: 16, fontFamily: font.bold, color: theme.accent, lineHeight: 24 },
+  options: { fontSize: 16, fontFamily: font.regular, color: theme.accent, lineHeight: 24 },
+  decided: { fontFamily: font.heavy },
   empty: { fontSize: 14, fontFamily: font.regular, color: theme.subText, marginTop: 8, lineHeight: 22 },
   tip: { fontSize: 12, fontFamily: font.regular, color: theme.subText },
   bottom: { height: 48 },

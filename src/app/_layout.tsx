@@ -1,13 +1,25 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { configureNotificationHandler } from '@/lib/notifications';
 import { StoreProvider } from '@/lib/store';
-import { font, theme } from '@/lib/theme';
+import { font, FONT_FAMILY, theme } from '@/lib/theme';
 
 configureNotificationHandler();
+// 書体を読み込むまで起動画面を出しておく
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({ [FONT_FAMILY]: require('../../assets/fonts/IPAPGothic.ttf') });
+  const ready = fontsLoaded || !!fontError;
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+  if (!ready) return null;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StoreProvider>

@@ -3,6 +3,8 @@ export type HistoryEntry = {
   options: string[];
   /** 最後に回した日時 */
   spunAt: string;
+  /** 最後に「これでいく！」で決まった候補 */
+  decided?: string;
 };
 
 /** 残す件数 */
@@ -18,6 +20,18 @@ export function sameOptions(a: string[], b: string[]): boolean {
 
 /** 履歴の先頭に足す。同じ組み合わせがあれば先頭へ移す */
 export function addHistory(list: HistoryEntry[], options: string[], spunAt: string): HistoryEntry[] {
-  const rest = list.filter((h) => !sameOptions(h.options, options));
-  return [{ options: [...options], spunAt }, ...rest].slice(0, MAX_HISTORY);
+  const prev = list.find((h) => sameOptions(h.options, options));
+  const rest = list.filter((h) => h !== prev);
+  return [{ options: [...options], spunAt, decided: prev?.decided }, ...rest].slice(0, MAX_HISTORY);
+}
+
+/** 「これでいく！」で決まった候補を、その組み合わせの履歴に残す（上書き） */
+export function setDecided(list: HistoryEntry[], options: string[], decided: string): HistoryEntry[] {
+  return list.map((h) => (sameOptions(h.options, options) ? { ...h, decided } : h));
+}
+
+/** 表示用の並び：決まった候補を先頭に、ほかは元の順 */
+export function decidedFirst(options: string[], decided?: string): string[] {
+  if (!decided || !options.includes(decided)) return options;
+  return [decided, ...options.filter((o) => o !== decided)];
 }
