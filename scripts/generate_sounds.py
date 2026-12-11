@@ -16,29 +16,33 @@ def lowpass(x, sr, fc):
         p = (1-a)*v + a*p; y[i] = p
     return y
 
-# ---- ドラムロール：低いタム／ティンパニ風、重低音が響く ----
+# ---- ドラムロール：スネアの連打（太めに調律、少し響きを足す） ----
+def bandpass(x, sr, lo, hi):
+    y = lowpass(x, sr, hi)
+    return y - lowpass(y, sr, lo)
+
 sr = 22050; dur = 6.2; n = int(sr*dur); t = np.arange(n)/sr
 roll = np.zeros(n)
-# 打つ間隔：はじめ ゆっくり → 細かく
-time = 0.0; k = 0
-while time < dur - 0.05:
+time = 0.0; hand = 0
+while time < dur - 0.03:
     prog = time/dur
-    rate = 9 + 9*prog            # 1秒に9→18打
-    amp = (0.35 + 0.65*prog**1.3) * (0.85 + 0.3*rng.random())
-    L = int(0.45*sr); s = int(time*sr); e = min(n, s+L); tt = np.arange(e-s)/sr
-    f0 = 58 + 6*rng.random()     # 低い音程（約60Hz）
-    f = f0*(1 + 0.6*np.exp(-tt*40))   # 打った瞬間だけ少し高く、すぐ沈む
-    ph = 2*np.pi*np.cumsum(f)/sr
-    body = np.sin(ph)*np.exp(-tt*6) + 0.7*np.sin(2*ph*1.01)*np.exp(-tt*9) + 0.3*np.sin(3*ph*1.02)*np.exp(-tt*14)
-    skin = rng.standard_normal(e-s)*np.exp(-tt*60)*0.25
-    roll[s:e] += amp*(body + skin)
-    time += 1.0/rate; k += 1
-# 床が鳴るような重低音のうなり（35〜45Hz）
-sub = np.sin(2*np.pi*(38*t + 2*t**2/dur)) * (0.25 + 0.75*(t/dur)**1.5) * 0.6
-rumble = lowpass(rng.standard_normal(n), sr, 120) * 4 * (0.3 + 0.7*t/dur)
-roll = roll + sub + rumble
-roll = np.tanh(roll*1.3)          # 少し歪ませて厚みを出す
-fade = np.minimum(1, t/0.15) * np.minimum(1, (dur - t)/0.1)
+    rate = 14 + 12*prog                     # 1秒に14→26打（左右交互）
+    accent = 1.0 if hand == 0 else 0.82      # 左右の手の強さの差
+    amp = (0.25 + 0.75*prog**1.5) * accent * (0.9 + 0.2*rng.random())
+    L = int(0.18*sr); s0 = int(time*sr); e = min(n, s0+L); tt = np.arange(e-s0)/sr
+    f = 185*(1 + 0.25*np.exp(-tt*60))       # 胴の音（約185Hz）
+    body = np.sin(2*np.pi*np.cumsum(f)/sr)*np.exp(-tt*28)
+    wires = rng.standard_normal(e-s0)*np.exp(-tt*22)   # 響き線のザッ
+    roll[s0:e] += amp*(0.55*body + wires)
+    time += (1.0/rate)*(0.93 + 0.14*rng.random()); hand ^= 1
+# 響き線の帯域（約1.2k〜7kHz）を強め、胴の帯域と混ぜる
+roll = 1.2*bandpass(roll, sr, 1200, 6000) + 2.2*lowpass(roll, sr, 500)
+# 小さな部屋の響き
+rev = roll.copy()
+for d, g in [(0.023, 0.35), (0.037, 0.28), (0.051, 0.22), (0.079, 0.15)]:
+    k = int(d*sr); rev[k:] += g*roll[:-k]
+roll = np.tanh(rev*1.2)
+fade = np.minimum(1, t/0.08) * np.minimum(1, (dur - t)/0.06)
 save(f'{out}/drumroll.wav', roll*fade, sr)
 
 # ---- 決定：高めのシンバル「パーン」 ----
