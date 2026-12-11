@@ -83,7 +83,7 @@ export default function Edit() {
       >
         {/* 声でまとめて入れる（いちばん上） */}
         <View style={styles.voiceBox}>
-          <Text style={styles.voiceTitle}>🎤 話して入れる</Text>
+          <Text style={styles.voiceTitle}>🎤 音声で入力する</Text>
           <TextInput
             value={voice}
             onChangeText={setVoice}
@@ -91,7 +91,7 @@ export default function Edit() {
             placeholder={'ここをタップして、キーボードのマイクで\n「たこ焼きとから揚げとトマト」'}
             placeholderTextColor={theme.subText}
             style={styles.voiceInput}
-            accessibilityLabel="話して入れる"
+            accessibilityLabel="音声で入力する"
           />
           <Pressable
             onPress={addFromVoice}
@@ -130,16 +130,16 @@ export default function Edit() {
         ))}
         {boxes.length < MAX_OPTIONS && (
           <Pressable onPress={addBox} style={styles.addRow} hitSlop={6}>
-            <Text style={styles.addText}>＋ 欄を足す</Text>
+            <Text style={styles.addText}>＋ 候補を追加</Text>
           </Pressable>
         )}
 
-        <Text style={[styles.section, styles.nameHead]}>名前を付けて保存</Text>
+        <Text style={[styles.section, styles.nameHead]}>候補を保存（任意）</Text>
         <TextInput
           value={name}
           onChangeText={setName}
           maxLength={20}
-          placeholder="平日ランチ など（空なら保存しない）"
+          placeholder="名前を入れると保存（例：平日ランチ）"
           placeholderTextColor={theme.subText}
           style={styles.nameInput}
         />

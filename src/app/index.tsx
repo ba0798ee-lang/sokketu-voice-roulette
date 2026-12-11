@@ -1,5 +1,6 @@
 import { Link, router, Stack } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { DecidedCounter } from '@/components/DecidedCounter';
 import { MAX_SETS } from '@/lib/constants';
 import { useStore } from '@/lib/store';
 import { theme } from '@/lib/theme';
@@ -27,11 +28,8 @@ export default function Home() {
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             <>
-              {stats.decided > 0 ? (
-                <Text style={styles.stats}>
-                  これまでに<Text style={styles.statsNum}> {stats.decided} </Text>回 即決しました
-                </Text>
-              ) : (
+              <DecidedCounter value={stats.decided} />
+              {stats.decided === 0 && (
                 <View style={styles.empty}>
                   <Text style={styles.emptyTitle}>迷ったら、言って、回すだけ。</Text>
                   <Text style={styles.emptyBody}>「たこ焼きとから揚げとトマト」と話すと、{'\n'}そのままルーレットになります。</Text>
@@ -92,8 +90,6 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   headerLink: { color: theme.text, fontSize: 16, fontWeight: '600' },
   list: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 140 },
-  stats: { fontSize: 17, fontWeight: '600', color: theme.text, marginTop: 8 },
-  statsNum: { fontSize: 40, fontWeight: '800', color: theme.accent },
   empty: { paddingTop: 32, paddingBottom: 8 },
   emptyTitle: { fontSize: 26, fontWeight: '800', color: theme.text, lineHeight: 38 },
   emptyBody: { fontSize: 15, fontWeight: '400', color: theme.subText, marginTop: 12, lineHeight: 24 },

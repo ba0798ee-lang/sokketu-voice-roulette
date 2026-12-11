@@ -3,7 +3,7 @@ export type HistoryEntry = {
   options: string[];
   /** 最後に回した日時 */
   spunAt: string;
-  /** 最後に「これでいく！」で決まった候補 */
+  /** 最後に「これに決定！」で決まった候補 */
   decided?: string;
 };
 
@@ -25,7 +25,7 @@ export function addHistory(list: HistoryEntry[], options: string[], spunAt: stri
   return [{ options: [...options], spunAt, decided: prev?.decided }, ...rest].slice(0, MAX_HISTORY);
 }
 
-/** 「これでいく！」で決まった候補を、その組み合わせの履歴に残す（上書き） */
+/** 「これに決定！」で決まった候補を、その組み合わせの履歴に残す（上書き） */
 export function setDecided(list: HistoryEntry[], options: string[], decided: string): HistoryEntry[] {
   return list.map((h) => (sameOptions(h.options, options) ? { ...h, decided } : h));
 }

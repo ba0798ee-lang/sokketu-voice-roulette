@@ -21,14 +21,14 @@ type Props = {
   onAgain: () => void;
   /** 「実はこっちが本命だった！」で選び直した */
   onRechoose: (option: string) => void;
-  /** 長押しで「これでいく！」 */
+  /** 長押しで「これに決定！」 */
   onDecide: () => void;
 };
 
 /**
  * 決まった！の全画面表示（F-04）
  * - 本音センサー（F-10）：少し遅れて「本当は別のがよかった？」と聞き、本命を選び直せる
- * - 小さな約束（F-11）：「これでいく！」は長押しで決定（自分で決めた感覚を残す）
+ * - 小さな約束（F-11）：「これに決定！」は長押しで決定（自分で決めた感覚を残す）
  */
 export function ResultOverlay({ result, reduceMotion = false, color, others, burstKey, onAgain, onRechoose, onDecide }: Props) {
   const [scale] = useState(() => new Animated.Value(0.3));
@@ -108,12 +108,12 @@ export function ResultOverlay({ result, reduceMotion = false, color, others, bur
         onPressOut={cancelHold}
         style={styles.decide}
         accessibilityRole="button"
-        accessibilityLabel={`${result}でいく。長押しで決定`}
+        accessibilityLabel={`${result}に決定。長押しで決定`}
         accessibilityActions={[{ name: 'activate' }]}
         onAccessibilityAction={() => onDecide()}
       >
         <Animated.View style={[styles.decideFill, { width: fillWidth }]} />
-        <Text style={styles.decideText}>長押しで「これでいく！」</Text>
+        <Text style={styles.decideText}>長押しで「これに決定！」</Text>
       </Pressable>
       <Pressable onPress={onAgain} hitSlop={10} style={styles.againWrap}>
         <Text style={styles.againText}>もう一回まわす</Text>

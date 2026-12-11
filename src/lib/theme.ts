@@ -14,7 +14,7 @@ export const theme = {
   subText: '#8E8E93',
   /** 罫線 */
   border: '#E5E5EA',
-  /** 決める色：回す・これでいく・履歴の候補 */
+  /** 決める色：回す・これに決定・履歴の候補 */
   accent: '#F2643F',
   accentText: '#FFFFFF',
   danger: '#C8442F',
