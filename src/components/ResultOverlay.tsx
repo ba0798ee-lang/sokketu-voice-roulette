@@ -30,7 +30,7 @@ type Props = {
   others: string[];
   burstKey: number;
   onAgain: () => void;
-  /** 「実はこっちが本命だった！」で選び直した */
+  /** 並んだ候補から本命を選び直した */
   onRechoose: (option: string) => void;
   /** 長押しで「これに決定！」 */
   onDecide: () => void;
@@ -92,7 +92,6 @@ export function ResultOverlay({ result, reduceMotion = false, color, others, bur
         {asking && others.length > 0 && (
           <View style={styles.pickBox}>
             <Text style={styles.ask}>本当は別の選択肢の方が良かった？</Text>
-            <Text style={styles.askLink}>実はこっちが本命だった！</Text>
             {/* 候補は横並び。1行3個まで、多いときは下の行に増やす */}
             {rowsOf3(others).map((row, r) => (
               <View key={r} style={styles.pickRow}>
@@ -158,8 +157,7 @@ const styles = StyleSheet.create({
   caption: { fontSize: 15, fontWeight: '600', color: theme.text, opacity: 0.7, marginBottom: 6 },
   result: { fontSize: 60, fontWeight: '800', color: theme.text, textAlign: 'center', lineHeight: 72 },
   askArea: { minHeight: 64, width: '100%', alignItems: 'center', justifyContent: 'center', marginTop: 16 },
-  ask: { fontSize: 14, fontWeight: '400', color: theme.subText, textAlign: 'center' },
-  askLink: { fontSize: 15, fontWeight: '600', color: theme.accent, textAlign: 'center', marginTop: 2, marginBottom: 2 },
+  ask: { fontSize: 15, fontWeight: '600', color: theme.subText, textAlign: 'center', marginBottom: 2 },
   pickBox: { width: '100%' },
   pickRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
   pickCell: { flex: 1, minHeight: 44 },
