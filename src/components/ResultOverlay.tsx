@@ -1,12 +1,23 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { theme } from '@/lib/theme';
 import { Confetti } from './Confetti';
 
+/** 3個ずつの行に分ける。最後の行は空きで埋めて、どの行も同じ幅にそろえる */
+function rowsOf3(items: string[]): (string | null)[][] {
+  const rows: (string | null)[][] = [];
+  for (let i = 0; i < items.length; i += 3) {
+    const row: (string | null)[] = items.slice(i, i + 3);
+    while (row.length < 3) row.push(null);
+    rows.push(row);
+  }
+  return rows;
+}
+
 /** 長押しで決定するまでの時間（ミリ秒） */
 const HOLD_MS = 900;
-/** 「本当は別のがよかった？」を出すまでの間（ミリ秒） */
+/** 「本当は別の選択肢の方が良かった？」を出すまでの間（ミリ秒） */
 const ASK_DELAY_MS = 1200;
 
 type Props = {
@@ -27,7 +38,7 @@ type Props = {
 
 /**
  * 決まった！の全画面表示（F-04）
- * - 本音センサー（F-10）：少し遅れて「本当は別のがよかった？」と聞き、本命を選び直せる
+ * - 本音センサー（F-10）：少し遅れて「本当は別の選択肢の方が良かった？」と聞き、本命を選び直せる
  * - 小さな約束（F-11）：「これに決定！」は長押しで決定（自分で決めた感覚を残す）
  */
 export function ResultOverlay({ result, reduceMotion = false, color, others, burstKey, onAgain, onRechoose, onDecide }: Props) {
@@ -35,7 +46,6 @@ export function ResultOverlay({ result, reduceMotion = false, color, others, bur
   const [fade] = useState(() => new Animated.Value(0));
   const [hold] = useState(() => new Animated.Value(0));
   const [asking, setAsking] = useState(false);
-  const [picking, setPicking] = useState(false);
   const decided = useRef(false);
 
   useEffect(() => {
@@ -71,7 +81,7 @@ export function ResultOverlay({ result, reduceMotion = false, color, others, bur
   return (
     <Animated.View style={[styles.backdrop, { opacity: fade }]} accessibilityViewIsModal>
       {!reduceMotion && <Confetti burstKey={burstKey} />}
-      <Animated.View style={[styles.card, { backgroundColor: color, transform: [{ scale }] }]}>
+      <Animated.View style={[styles.card, { backgroundColor: color, transform: [{ scale }] }, others.length > 6 && styles.cardCompact]}>
         <Text style={styles.caption}>決まり！</Text>
         <Text style={styles.result} numberOfLines={2} adjustsFontSizeToFit accessibilityLiveRegion="assertive">
           {result}
@@ -79,26 +89,32 @@ export function ResultOverlay({ result, reduceMotion = false, color, others, bur
       </Animated.View>
 
       <View style={styles.askArea}>
-        {asking && !picking && others.length > 0 && (
-          <Pressable onPress={() => setPicking(true)} hitSlop={8}>
-            <Text style={styles.ask}>本当は別のがよかった？</Text>
-            <Text style={styles.askLink}>実はこっちが本命だった！（選び直す）</Text>
-          </Pressable>
-        )}
-        {picking && (
+        {asking && others.length > 0 && (
           <View style={styles.pickBox}>
-            <Text style={styles.pickTitle}>ガッカリしたなら、それが本音。本命はどれ？</Text>
-            <ScrollView style={styles.pickList} contentContainerStyle={styles.pickListInner}>
-              {others.map((o) => (
-                <Pressable
-                  key={o}
-                  onPress={() => onRechoose(o)}
-                  style={({ pressed }) => [styles.pickChip, pressed && styles.pressed]}
-                >
-                  <Text style={styles.pickChipText}>{o}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
+            <Text style={styles.ask}>本当は別の選択肢の方が良かった？</Text>
+            <Text style={styles.askLink}>実はこっちが本命だった！</Text>
+            {/* 候補は横並び。1行3個まで、多いときは下の行に増やす */}
+            {rowsOf3(others).map((row, r) => (
+              <View key={r} style={styles.pickRow}>
+                {row.map((o, i) =>
+                  o === null ? (
+                    <View key={`empty-${i}`} style={styles.pickCell} />
+                  ) : (
+                    <Pressable
+                      key={o}
+                      onPress={() => onRechoose(o)}
+                      style={({ pressed }) => [styles.pickCell, styles.pickChip, pressed && styles.pressed]}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${o}に選び直す`}
+                    >
+                      <Text style={styles.pickChipText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                        {o}
+                      </Text>
+                    </Pressable>
+                  ),
+                )}
+              </View>
+            ))}
           </View>
         )}
       </View>
@@ -137,19 +153,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     alignItems: 'center',
   },
+  // 選び直しの候補が3行になるときは、小さい画面でも収まるよう上下の余白を詰める
+  cardCompact: { paddingVertical: 28 },
   caption: { fontSize: 15, fontWeight: '600', color: theme.text, opacity: 0.7, marginBottom: 6 },
   result: { fontSize: 60, fontWeight: '800', color: theme.text, textAlign: 'center', lineHeight: 72 },
   askArea: { minHeight: 64, width: '100%', alignItems: 'center', justifyContent: 'center', marginTop: 16 },
   ask: { fontSize: 14, fontWeight: '400', color: theme.subText, textAlign: 'center' },
-  askLink: { fontSize: 15, fontWeight: '600', color: theme.accent, textAlign: 'center', marginTop: 4 },
+  askLink: { fontSize: 15, fontWeight: '600', color: theme.accent, textAlign: 'center', marginTop: 2, marginBottom: 2 },
   pickBox: { width: '100%' },
-  pickTitle: { fontSize: 14, fontWeight: '400', color: theme.subText, textAlign: 'center', marginBottom: 8 },
-  pickList: { maxHeight: 150 },
-  pickListInner: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  pickRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  pickCell: { flex: 1, minHeight: 44 },
   pickChip: {
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+    borderRadius: 12,
     borderWidth: 2,
     borderColor: theme.accent,
     backgroundColor: theme.card,
